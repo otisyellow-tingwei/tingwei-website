@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ting-Wei Yang | 資深軟體工程師 &amp; AI 應用開發者</title>
+  <meta name="description" content="3分鐘快速認識 Ting-Wei Yang：8年即時3D與網頁前端經驗，主導AI虛擬人產品0→1，帶領5-8人工程團隊，現正往全端、Staff Engineer與FDE發展。" />
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Autumn Watercolor Palette
+       ========================================================================== */
+    :root {
+      --burnt-orange: #c85a28;
+      --burnt-orange-deep: #9e3f16;
+      --warm-terracotta: #d97a54;
+      --ivory-cream: #fbf7f0;
+      --paper-card: rgba(255, 252, 246, 0.9);
+      --faded-mocha: #7a5c4d;
+      --dust-beige: #e9dfd1;
+      --soft-caramel: #d49b6a;
+      --peach-blush: #f2c6b4;
+      --warm-espresso: #332219;
+      --ink-muted: #5e473b;
+      --border-sketch: rgba(122, 92, 77, 0.24);
+      --shadow-watercolor: 0 14px 36px -12px rgba(94, 62, 42, 0.14), 0 4px 12px -2px rgba(200, 90, 40, 0.06);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Hiragino Sans GB", "Microsoft JhengHei", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, "Times New Roman", serif;
+    }
+
+    /* ==========================================================================
+       2. Reset & Handmade Paper Texture Base
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      background-color: var(--ivory-cream);
+      color: var(--warm-espresso);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      line-height: 1.68;
+      background-color: var(--ivory-cream);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(242, 198, 180, 0.42) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(212, 155, 106, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 20% 55%, rgba(217, 122, 84, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 85% 82%, rgba(242, 198, 180, 0.35) 0%, transparent 44%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 104px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 990;
+      opacity: 0.22;
+      mix-blend-mode: multiply;
+    }
+
+    .read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--soft-caramel), var(--burnt-orange), var(--burnt-orange-deep));
+      z-index: 1150;
+      transition: width 0.12s ease-out;
+    }
+
+    /* ==========================================================================
+       3. Sticky Top Navigation (Mobile-First)
+       ========================================================================== */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+      background: rgba(251, 247, 240, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-sketch);
+    }
+
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.65rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--warm-espresso);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--burnt-orange);
+      box-shadow: 0 0 0 3px rgba(200, 90, 40, 0.2);
+      animation: pulseDot 2.8s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.22); opacity: 0.7; }
+    }
+
+    .nav-links {
+      display: none;
+      gap: 1.15rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover {
+      color: var(--burnt-orange);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .read-pill {
+      display: none;
+      font-size: 0.74rem;
+      color: var(--faded-mocha);
+      background: rgba(233, 223, 209, 0.7);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-sketch);
+      white-space: nowrap;
+    }
+
+    .lang-btn {
+      cursor: pointer;
+      border: 1px solid var(--burnt-orange);
+      background: rgba(200, 90, 40, 0.08);
+      color: var(--burnt-orange-deep);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.3rem 0.68rem;
+      border-radius: var(--radius-pill);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .lang-btn:hover {
+      background: var(--burnt-orange);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       4. Main Layout Container & Section Styling
+       ========================================================================== */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1.3rem 1.1rem 2rem;
+    }
+
+    section {
+      margin-bottom: 2.5rem;
+      scroll-margin-top: 72px;
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.will-animate {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .reveal.will-animate.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-header {
+      margin-bottom: 1.15rem;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--burnt-orange);
+      margin-bottom: 0.2rem;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: var(--warm-espresso);
+      line-height: 1.3;
+    }
+
+    /* ==========================================================================
+       5. Hero Section (30-Second Snapshot + Portrait)
+       ========================================================================== */
+    .hero-card {
+      position: relative;
+      background: var(--paper-card);
+      border: 1px solid var(--border-sketch);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-watercolor);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217, 122, 84, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.4rem;
+      align-items: center;
+    }
+
+    .portrait-frame {
+      position: relative;
+      width: 100%;
+      max-width: 270px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      padding: 8px;
+      background: linear-gradient(145deg, rgba(242, 198, 180, 0.65), rgba(233, 223, 209, 0.92));
+      border: 1px dashed rgba(158, 63, 22, 0.35);
+      box-shadow: 0 12px 28px -10px rgba(94, 62, 42, 0.22);
+    }
+
+    .portrait-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #f5ede0;
+      position: relative;
+    }
+
+    .portrait-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .portrait-frame:hover .portrait-img {
+      transform: scale(1.03);
+    }
+
+    .portrait-caption {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(51, 34, 25, 0.74);
+      backdrop-filter: blur(6px);
+      color: #fbf7f0;
+      font-size: 0.7rem;
+      padding: 0.28rem 0.6rem;
+      border-radius: 8px;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(200, 90, 40, 0.11);
+      color: var(--burnt-orange-deep);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.26rem 0.7rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .hero-name {
+      font-family: var(--font-serif);
+      font-size: 1.72rem;
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--warm-espresso);
+      margin-bottom: 0.35rem;
+    }
+
+    .hero-headline {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--burnt-orange-deep);
+      margin-bottom: 0.8rem;
+      line-height: 1.48;
+    }
+
+    .hero-summary {
+      font-size: 0.93rem;
+      color: var(--ink-muted);
+      margin-bottom: 1.1rem;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1.05rem;
+    }
+
+    .metric-box {
+      background: rgba(251, 247, 240, 0.92);
+      border: 1px solid var(--border-sketch);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 0.8rem;
+    }
+
+    .metric-val {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--burnt-orange);
+      line-height: 1.2;
+    }
+
+    .metric-label {
+      font-size: 0.74rem;
+      color: var(--faded-mocha);
+      margin-top: 0.15rem;
+    }
+
+    .hero-social-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+
+    .mini-social-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-sketch);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--warm-espresso);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mini-social-chip:hover {
+      border-color: var(--burnt-orange);
+      background: rgba(200, 90, 40, 0.1);
+      color: var(--burnt-orange-deep);
+      transform: translateY(-1px);
+    }
+
+    .mini-social-chip svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       6. Impact Cards
+       ========================================================================== */
+    .impact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+
+    .card {
+      background: var(--paper-card);
+      border: 1px solid var(--border-sketch);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-watercolor);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(200, 90, 40, 0.45);
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--burnt-orange-deep);
+      background: rgba(242, 198, 180, 0.48);
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+    }
+
+    .card h3 {
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--warm-espresso);
+      margin-bottom: 0.4rem;
+    }
+
+    .card p {
+      font-size: 0.89rem;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       7. Career Timeline
+       ========================================================================== */
+    .timeline {
+      position: relative;
+      padding-left: 1.35rem;
+      border-left: 2px dashed rgba(200, 90, 40, 0.38);
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .timeline-item {
+      position: relative;
+      background: var(--paper-card);
+      border: 1px solid var(--border-sketch);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow-watercolor);
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -1.78rem;
+      top: 1.2rem;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--burnt-orange);
+      border: 2px solid var(--ivory-cream);
+      box-shadow: 0 0 0 2px rgba(200, 90, 40, 0.35);
+    }
+
+    .timeline-period {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--burnt-orange);
+      margin-bottom: 0.25rem;
+    }
+
+    .timeline-role {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--warm-espresso);
+      margin-bottom: 0.35rem;
+    }
+
+    .timeline-desc {
+      font-size: 0.89rem;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       8. Interactive Skill Matrix
+       ========================================================================== */
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-btn {
+      cursor: pointer;
+      border: 1px solid var(--border-sketch);
+      background: rgba(255, 252, 246, 0.8);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.38rem 0.82rem;
+      border-radius: var(--radius-pill);
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--burnt-orange);
+      color: var(--burnt-orange-deep);
+    }
+
+    .filter-btn.active {
+      background: var(--burnt-orange);
+      border-color: var(--burnt-orange);
+      color: #fff;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+
+    .skill-card {
+      background: var(--paper-card);
+      border: 1px solid var(--border-sketch);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow-watercolor);
+    }
+
+    .skill-card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--warm-espresso);
+      margin-bottom: 0.55rem;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      color: var(--warm-espresso);
+      background: rgba(233, 223, 209, 0.58);
+      border: 1px solid rgba(122, 92, 77, 0.2);
+      padding: 0.22rem 0.6rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .chip.highlight {
+      background: rgba(200, 90, 40, 0.12);
+      border-color: rgba(200, 90, 40, 0.35);
+      color: var(--burnt-orange-deep);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       9. Philosophy, Next Steps, AEO FAQ & Connect Footer
+       ========================================================================== */
+    .philosophy-box {
+      background: linear-gradient(135deg, rgba(255, 252, 246, 0.94), rgba(242, 198, 180, 0.28));
+      border: 1px solid var(--border-sketch);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-watercolor);
+    }
+
+    .motto-quote {
+      font-family: var(--font-serif);
+      font-size: 1.16rem;
+      font-weight: 700;
+      color: var(--burnt-orange-deep);
+      margin-bottom: 0.65rem;
+    }
+
+    .philosophy-copy {
+      font-size: 0.91rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 0.95rem;
+    }
+
+    .faq-item {
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid var(--border-sketch);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.05rem;
+    }
+
+    .faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.91rem;
+      color: var(--warm-espresso);
+    }
+
+    .faq-item p {
+      margin-top: 0.45rem;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1.1rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      background: linear-gradient(135deg, var(--burnt-orange), var(--burnt-orange-deep));
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.62rem 1.12rem;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 8px 18px -6px rgba(158, 63, 22, 0.45);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      opacity: 0.96;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--burnt-orange);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--burnt-orange-deep);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.6rem 1.08rem;
+      border-radius: var(--radius-pill);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(200, 90, 40, 0.1);
+    }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-top: 1.1rem;
+    }
+
+    .social-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.72rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-sketch);
+      background: rgba(255, 252, 246, 0.94);
+      color: var(--warm-espresso);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .social-card:hover {
+      border-color: var(--burnt-orange);
+      transform: translateY(-1px);
+      color: var(--burnt-orange-deep);
+    }
+
+    .copy-feedback {
+      margin-top: 0.65rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--burnt-orange-deep);
+      min-height: 1.2rem;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .copy-feedback.show {
+      opacity: 1;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--faded-mocha);
+      margin-top: 1.6rem;
+    }
+
+    /* ==========================================================================
+       10. Inquiry Modal
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(51, 34, 25, 0.52);
+      backdrop-filter: blur(5px);
+      z-index: 1300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--ivory-cream);
+      border: 1px solid var(--border-sketch);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: 0 24px 50px -15px rgba(51, 34, 25, 0.35);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--warm-espresso);
+    }
+
+    .modal-close {
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-sketch);
+      background: #fff;
+      color: var(--warm-espresso);
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-sub {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-bottom: 1rem;
+    }
+
+    .form-field {
+      margin-bottom: 0.8rem;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--warm-espresso);
+      margin-bottom: 0.3rem;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 0.58rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-sketch);
+      background: #fff;
+      color: var(--warm-espresso);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+    }
+
+    .form-field textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.9rem;
+    }
+
+    .inquiry-status {
+      margin-top: 0.7rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--burnt-orange-deep);
+      display: none;
+    }
+
+    .inquiry-status.show {
+      display: block;
+    }
+
+    /* ==========================================================================
+       11. Floating Corner Music Player
+       ========================================================================== */
+    .bgm-widget {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 0.68rem;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 252, 246, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-sketch);
+      box-shadow: 0 10px 26px -8px rgba(51, 34, 25, 0.25);
+    }
+
+    .bgm-btn {
+      cursor: pointer;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--burnt-orange);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bgm-btn.secondary-icon {
+      width: 30px;
+      height: 30px;
+      background: rgba(122, 92, 77, 0.14);
+      color: var(--warm-espresso);
+    }
+
+    .bgm-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      padding-right: 0.1rem;
+    }
+
+    .bgm-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--warm-espresso);
+    }
+
+    .bgm-status {
+      font-size: 0.67rem;
+      color: var(--faded-mocha);
+    }
+
+    .bgm-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .bgm-eq span {
+      width: 2.5px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--burnt-orange);
+      animation: eqBounce 0.9s infinite ease-in-out;
+    }
+
+    .bgm-eq span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .bgm-eq span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    .bgm-eq.paused span {
+      height: 4px;
+      animation: none;
+      opacity: 0.45;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    /* ==========================================================================
+       12. Responsive Breakpoints (Tablet & Desktop)
+       ========================================================================== */
+    @media (min-width: 640px) {
+      .read-pill {
+        display: inline-block;
+      }
+    }
+
+    @media (min-width: 720px) {
+      .container {
+        padding: 1.8rem 1.6rem 2.5rem;
+      }
+
+      .hero-grid {
+        grid-template-columns: 260px 1fr;
+        gap: 1.8rem;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .impact-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .skills-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .social-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (min-width: 980px) {
+      .nav-links {
+        display: flex;
+      }
+
+      .section-title {
+        font-size: 1.56rem;
+      }
+    }
+  </style>
+  <!-- ========================================================================
+       SEO / AEO / GEO: JSON-LD Structured Data (Person + FAQPage)
+       ======================================================================== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "name": "Ting-Wei Yang",
+        "alternateName": "楊廷偉",
+        "jobTitle": "Senior Software Engineer & Former Engineering Manager",
+        "description": "Product-minded software engineer with ~8 years of experience in real-time 3D, WebGL, React, and AI virtual human products from 0 to 1, leading teams of 5-8 and expanding into full-stack, Staff Engineer, and Forward Deployed Engineer (FDE).",
+        "url": "https://tingwei-yang-profile.web.app/",
+        "image": "https://img.ai365.fans/cdn-cgi/image/width=1400,quality=90,format=auto/artworks/271a8d2b-3742-4600-b78f-82ee34607e43/q63crsf6z8d.png",
+        "sameAs": [
+          "https://www.linkedin.com/in/tingwei-yang-ai-engineer",
+          "https://www.facebook.com/tingweiy2",
+          "https://www.instagram.com/tingwei1014/"
+        ],
+        "knowsAbout": [
+          "Real-Time 3D",
+          "WebGL",
+          "React",
+          "Unity",
+          "Cocos Creator",
+          "AI Avatar Agent",
+          "Multiplayer Networking",
+          "AWS CloudFront",
+          "Python Backend",
+          "Full-Stack Engineering",
+          "Engineering Management"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Who is Ting-Wei Yang and what is his core background?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ting-Wei Yang is a product-minded software engineer with approximately 8 years of experience in real-time 3D interaction, web frontend (WebGL, React), and AI virtual human products from 0 to 1, including about 2 years leading a 5-8 person engineering team."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What key impacts has Ting-Wei Yang delivered?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Key impacts include shipping a web-based AI Avatar Agent product from 0 to 1 across WebGL, Cocos Engine, and React; building an automated 3D/multimedia asset pipeline with Cocos Builder and AWS CloudFront; increasing sprint velocity from ~5 to ~7 points per person over ~8 months; and supporting ~100 concurrent users at events (~30 per room) in a VR social app."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What roles and directions is Ting-Wei Yang pursuing next?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Expanding from frontend and real-time 3D into backend architecture, Python, databases, and cloud services to grow toward Full-Stack Engineer, Staff Engineer, and Forward Deployed Engineer (FDE) roles in AI applications or high-resource, stable product teams."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <!-- Reading Progress Bar -->
+  <div class="read-progress" id="readProgress" aria-hidden="true"></div>
+
+  <!-- SVG Handmade Watercolor Paper Grain Overlay -->
+  <svg class="paper-grain" aria-hidden="true">
+    <filter id="watercolorPaperNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.14 0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#watercolorPaperNoise)" />
+  </svg>
+
+  <!-- Sticky Top Navigation -->
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a href="#hero" class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Ting-Wei Yang</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#hero" data-i18n="navHero">30秒速覽</a>
+        <a href="#impact" data-i18n="navImpact">關鍵戰績</a>
+        <a href="#journey" data-i18n="navJourney">職涯軌跡</a>
+        <a href="#skills" data-i18n="navSkills">技術光譜</a>
+        <a href="#next" data-i18n="navNext">工作哲學與下一步</a>
+      </nav>
+
+      <div class="nav-controls">
+        <span class="read-pill" data-i18n="readTime">約 3 分鐘閱讀</span>
+        <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">
+          <span id="langLabel">EN / 中文</span>
+        </button>
+        <button type="button" class="btn-primary" id="openInquiryBtn" style="padding: 0.34rem 0.85rem; font-size: 0.78rem;">
+          <span data-i18n="navContactBtn">洽談 / 邀約</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Hero Section: 30-Second Snapshot -->
+    <section id="hero" class="reveal">
+      <div class="hero-card">
+        <div class="hero-grid">
+          <div class="portrait-frame">
+            <div class="portrait-inner">
+              <img
+                src="https://img.ai365.fans/cdn-cgi/image/width=1400,quality=90,format=auto/artworks/271a8d2b-3742-4600-b78f-82ee34607e43/q63crsf6z8d.png"
+                alt="Ting-Wei Yang 個人形象照"
+                class="portrait-img"
+                onerror="this.onerror=null;this.src='https://placehold.co/600x600/f5ede0/9e3f16?text=Ting-Wei+Yang';"
+              />
+              <div class="portrait-caption" data-i18n="portraitCaption">秋日水彩與立體視覺形象｜知性・沉思・創作</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="hero-tags">
+              <span class="hero-tag" data-i18n="heroTag1">即時 3D 與網頁前端</span>
+              <span class="hero-tag" data-i18n="heroTag2">AI 虛擬人 0→1</span>
+              <span class="hero-tag" data-i18n="heroTag3">5–8 人工程管理</span>
+            </div>
+
+            <h1 class="hero-name" data-i18n="heroName">Ting-Wei Yang</h1>
+            <p class="hero-headline" data-i18n="heroHeadline">
+              資深軟體工程師｜即時 3D 與網頁前端（WebGL、React）｜AI 虛擬人產品 0→1｜帶領 5-8 人團隊｜朝後端與全端發展
+            </p>
+            <p class="hero-summary" data-i18n="heroSummary">
+              具備產品思維的資深軟體工程師，擁有約 8 年軟體工程經驗（約 6 年 Unity、約 2 年 WebGL 與 React），並包含約 2 年帶領 5–8 人工程團隊的實務經驗。長期深耕 3D Avatar、VR 與即時多人互動，現正重返一線開發，結合前端體驗、後端架構與 AI 應用，朝全端工程師、Staff Engineer 與 FDE（Forward Deployed Engineer）邁進。
+            </p>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-val" data-i18n="metric1Val">約 8 年</div>
+                <div class="metric-label" data-i18n="metric1Label">軟體工程經驗（含約 2 年管理）</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-val" data-i18n="metric2Val">0 → 1</div>
+                <div class="metric-label" data-i18n="metric2Label">AI 虛擬人網頁產品主導落地</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-val" data-i18n="metric3Val">5 → 7 點</div>
+                <div class="metric-label" data-i18n="metric3Label">約 8 個月每人 Sprint 產能提升</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-val" data-i18n="metric4Val">100 CCU</div>
+                <div class="metric-label" data-i18n="metric4Label">VR 社群單場同步（單房約 30 人）</div>
+              </div>
+            </div>
+
+            <div class="cta-row" style="margin-top: 0.3rem;">
+              <a href="#impact" class="btn-primary" data-i18n="ctaPrimary">3 分鐘快速認識我</a>
+              <button type="button" class="btn-secondary" id="copyHeroBtn" data-i18n="ctaSecondary">複製精簡自介</button>
+            </div>
+
+            <div class="hero-social-strip" aria-label="Quick Social Links">
+              <a href="https://www.linkedin.com/in/tingwei-yang-ai-engineer" target="_blank" rel="noopener noreferrer" class="mini-social-chip">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19ZM8.34 17.34V10.67H6.12V17.34H8.34ZM7.23 9.75C8 9.75 8.55 9.24 8.55 8.6C8.54 7.95 8 7.45 7.24 7.45C6.48 7.45 5.98 7.95 5.98 8.6C5.98 9.24 6.47 9.75 7.22 9.75H7.23ZM18 17.34V13.57C18 11.55 16.92 10.61 15.48 10.61C14.32 10.61 13.8 11.25 13.51 11.7V10.67H11.3C11.33 11.15 11.3 17.34 11.3 17.34H13.51V13.62C13.51 13.42 13.52 13.22 13.58 13.08C13.74 12.68 14.11 12.27 14.72 12.27C15.51 12.27 15.83 12.87 15.83 13.75V17.34H18Z"/></svg>
+                <span>LinkedIn</span>
+              </a>
+              <a href="https://www.facebook.com/tingweiy2" target="_blank" rel="noopener noreferrer" class="mini-social-chip">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5H16.5L17.5 9.5H14V7.5C14 6.47 14 5.5 16 5.5H17.5V2.14C17.174 2.097 15.943 2 14.643 2C11.928 2 10 3.657 10 6.7V9.5H7V13.5H10V22H14V13.5Z"/></svg>
+                <span>Facebook</span>
+              </a>
+              <a href="https://www.instagram.com/tingwei1014/" target="_blank" rel="noopener noreferrer" class="mini-social-chip">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.8 2H16.2C19.4 2 22 4.6 22 7.8V16.2C22 19.4 19.4 22 16.2 22H7.8C4.6 22 2 19.4 2 16.2V7.8C2 4.6 4.6 2 7.8 2ZM16 3.8H8C5.68 3.8 3.8 5.68 3.8 8V16C3.8 18.32 5.68 20.2 8 20.2H16C18.32 20.2 20.2 18.32 20.2 16V8C20.2 5.68 18.32 3.8 16 3.8ZM12 7C14.76 7 17 9.24 17 12C17 14.76 14.76 17 12 17C9.24 17 7 14.76 7 12C7 9.24 9.24 7 12 7ZM12 8.8C10.23 8.8 8.8 10.23 8.8 12C8.8 13.77 10.23 15.2 12 15.2C13.77 15.2 15.2 13.77 15.2 12C15.2 10.23 13.77 8.8 12 8.8ZM17.25 5.5C17.8 5.5 18.25 5.95 18.25 6.5C18.25 7.05 17.8 7.5 17.25 7.5C16.7 7.5 16.25 7.05 16.25 6.5C16.25 5.95 16.7 5.5 17.25 5.5Z"/></svg>
+                <span>Instagram</span>
+              </a>
+              <button type="button" class="mini-social-chip" data-copy-line="master518619">
+                <span>LINE: master518619</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Impact Section -->
+    <section id="impact" class="reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">Key Impact</span>
+        <h2 class="section-title">核心成果與工程實戰</h2>
+      </div>
+
+      <div class="impact-grid">
+        <article class="card">
+          <span class="card-badge">0 → 1 AI Product</span>
+          <h3>帶領 AI Agent 網頁版虛擬人產品從 0 到 1</h3>
+          <p>推動團隊從 Unity 轉向 WebGL、Cocos Engine 與 React，整合 3D Avatar、雲端資源與後端 API，落地跨平台網頁互動體驗。</p>
+        </article>
+
+        <article class="card">
+          <span class="card-badge">Asset Pipeline</span>
+          <h3>建立 3D 美術與多媒體資產自動化製程</h3>
+          <p>串接 Cocos Builder 自動打包與 AWS CloudFront 分發，並與後端共同定義 API 與 Schema，讓企劃與美術能自行安全上架內容。</p>
+        </article>
+
+        <article class="card">
+          <span class="card-badge">Engineering Leadership</span>
+          <h3>Scrum 敏捷推進與跨部門對齊</h3>
+          <p>以 Scrum 帶領 5–8 人團隊，約 8 個月內將每人每個 Sprint 產能從約 5 點提升至約 7 點；導入跨部門 Sprint Demo，讓行銷、企劃、美術即時掌握開發成果。</p>
+        </article>
+
+        <article class="card">
+          <span class="card-badge">Real-Time Multiplayer</span>
+          <h3>VR 社群即時同步與高穩定連線</h3>
+          <p>開發 VR 社群 App 的同步、語音、排行榜與活動功能，支援單場活動約 100 人同時在線、單房約 30 人，妥善解決斷線重連、App 暫停恢復與房間權限轉移。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Career Journey Section -->
+    <section id="journey" class="reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">Career Trajectory</span>
+        <h2 class="section-title">職涯軌跡：從一線工程、工程經理到全端與 AI 應用</h2>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-period">Academic Foundation</div>
+          <div class="timeline-role">大學遊戲與動畫設計開發 × 碩士資訊傳播</div>
+          <p class="timeline-desc">兼具視覺互動、多媒體敘事與資訊傳播視角，擅長從使用者需求與體驗出發，思考前端、後端、資料流與雲端架構的協同運作。</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-period">Hands-On Growth (~8 Years Total)</div>
+          <div class="timeline-role">研發替代役 → 實習生 → Junior → Senior Software Engineer</div>
+          <p class="timeline-desc">累積約 6 年 Unity 與約 2 年 WebGL、React 開發經驗，深耕跨平台 3D 互動、VR 元宇宙、即時多人社群與效能診斷。</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-period">Engineering Management (~2 Years)</div>
+          <div class="timeline-role">帶領 5–8 人工程團隊｜主導 AI 虛擬人 0→1</div>
+          <p class="timeline-desc">負責技術決策、架構轉型、自動化建置、內部工具、人才培育、1-on-1 與 Stakeholder Alignment，讓工程產出緊扣產品與商業目標。</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-period">Current &amp; Next Chapter</div>
+          <div class="timeline-role">重返一線開發｜拓展後端與 AI 應用，邁向 Full-Stack / Staff / FDE</div>
+          <p class="timeline-desc">結合前端體驗與工程管理背景，深化 Python 後端、資料庫（SQLite / NoSQL）與雲端服務（AWS），打造端到端 AI 應用產品。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skill Matrix Section -->
+    <section id="skills" class="reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">Skill Matrix</span>
+        <h2 class="section-title">專業技能與技術光譜</h2>
+      </div>
+
+      <div class="filter-tabs" role="tablist" aria-label="Skill Categories">
+        <button type="button" class="filter-btn active" data-filter="all" role="tab" aria-selected="true">全部能力</button>
+        <button type="button" class="filter-btn" data-filter="core" role="tab" aria-selected="false">核心工程</button>
+        <button type="button" class="filter-btn" data-filter="tech" role="tab" aria-selected="false">技術棧與拓展</button>
+        <button type="button" class="filter-btn" data-filter="lead" role="tab" aria-selected="false">團隊與協作</button>
+      </div>
+
+      <div class="skills-grid">
+        <div class="skill-card" data-category="core">
+          <div class="skill-card-title">核心工程能力（Core Engineering）</div>
+          <div class="chip-list">
+            <span class="chip highlight">即時連線與多人同步</span>
+            <span class="chip highlight">3D 與網頁 UI/UX</span>
+            <span class="chip highlight">效能診斷</span>
+            <span class="chip highlight">自動化資產製程</span>
+            <span class="chip">多媒體互動</span>
+            <span class="chip">PR 附單元與整合測試</span>
+          </div>
+        </div>
+
+        <div class="skill-card" data-category="tech">
+          <div class="skill-card-title">既有技術棧（Current Stack）</div>
+          <div class="chip-list">
+            <span class="chip highlight">React</span>
+            <span class="chip highlight">WebGL</span>
+            <span class="chip">Unity (~6年)</span>
+            <span class="chip">Cocos Engine / Builder</span>
+            <span class="chip">Flutter</span>
+            <span class="chip">JavaScript / HTML</span>
+            <span class="chip">Python</span>
+          </div>
+        </div>
+
+        <div class="skill-card" data-category="tech">
+          <div class="skill-card-title">持續拓展與學習中（Growing Stack）</div>
+          <div class="chip-list">
+            <span class="chip highlight">Python 後端</span>
+            <span class="chip highlight">AWS / CloudFront</span>
+            <span class="chip">NoSQL</span>
+            <span class="chip">SQLite</span>
+            <span class="chip">AI 應用與新工具實驗</span>
+          </div>
+        </div>
+
+        <div class="skill-card" data-category="lead">
+          <div class="skill-card-title">團隊管理與跨部門協作（Leadership）</div>
+          <div class="chip-list">
+            <span class="chip highlight">5–8 人團隊帶領</span>
+            <span class="chip highlight">完整 Scrum 流程</span>
+            <span class="chip">1-on-1 人才培育</span>
+            <span class="chip">跨部門對齊與 Demo</span>
+            <span class="chip">Stakeholder Alignment</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Philosophy, Next Steps, AEO FAQ & Connect Footer -->
+    <section id="next" class="reveal">
+      <div class="section-header">
+        <span class="section-eyebrow">Philosophy &amp; Next</span>
+        <h2 class="section-title">工作哲學、下一步方向與交流連結</h2>
+      </div>
+
+      <div class="philosophy-box">
+        <div class="motto-quote">「Outcome over Output」— Learn. Build. Share. Create Value.</div>
+        <p class="philosophy-copy">
+          好的軟體工程不只是完成更多功能，而是透過合適的技術選擇解決真實使用者問題、兼顧系統架構與商業價值。
+        </p>
+        <p class="philosophy-copy">
+          <strong>接下來的方向：</strong>從前端與即時 3D 延伸至後端架構與 AI 應用，朝 <strong>Full-Stack Engineer</strong>、<strong>Staff Engineer</strong> 與 <strong>FDE（Forward Deployed Engineer）</strong> 發展。偏好有穩定營收、需處理大量資源與流量的團隊（如轉型中的傳產、中後台系統），也樂於加入具潛力的 <strong>AI 新創</strong>。
+        </p>
+
+        <div class="faq-list" aria-label="Frequently Asked Questions">
+          <details class="faq-item" open>
+            <summary>Q1. 目前最擅長解決哪類工程問題？</summary>
+            <p>擅長將 3D／多媒體互動或 AI 虛擬人應用從 0 到 1 落地到網頁端（WebGL / Cocos / React），建立自動化資產管線，並在多人即時同步、效能診斷與跨團隊協作之間取得平衡。</p>
+          </details>
+          <details class="faq-item">
+            <summary>Q2. 為什麼從工程經理回到一線並拓展後端與 AI 應用？</summary>
+            <p>希望把過去 8 年的產品思維、前端體驗與 5–8 人團隊管理經驗，結合 Python 後端、資料庫與雲端架構，打造能從使用者介面一路走到系統部署的端到端 AI 產品能力。</p>
+          </details>
+        </div>
+
+        <div class="cta-row">
+          <button type="button" class="btn-primary" id="openInquiryFooterBtn">填寫合作 / 面試邀約</button>
+          <button type="button" class="btn-secondary" id="copyFooterBtn">一鍵複製完整自介</button>
+        </div>
+
+        <div class="social-grid" aria-label="Social Media Links">
+          <a href="https://www.linkedin.com/in/tingwei-yang-ai-engineer" target="_blank" rel="noopener noreferrer" class="social-card">
+            <span>LinkedIn</span>
+            <span>↗</span>
+          </a>
+          <a href="https://www.facebook.com/tingweiy2" target="_blank" rel="noopener noreferrer" class="social-card">
+            <span>Facebook</span>
+            <span>↗</span>
+          </a>
+          <a href="https://www.instagram.com/tingwei1014/" target="_blank" rel="noopener noreferrer" class="social-card">
+            <span>Instagram</span>
+            <span>↗</span>
+          </a>
+          <button type="button" class="social-card" data-copy-line="master518619">
+            <span>LINE: master518619</span>
+            <span>複製</span>
+          </button>
+        </div>
+
+        <div class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <p class="footer-note">
+        © <span id="yearSpan">2026</span> Ting-Wei Yang · Mobile-First Vanilla Web Profile · Learn. Build. Share. Create Value.
+      </p>
+    </section>
+  </main>
+
+  <!-- Inquiry / Interview Modal -->
+  <div class="modal-backdrop" id="inquiryModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="inquiryModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" id="inquiryModalTitle" data-i18n="inqTitle">合作洽談 / 面試邀約</h3>
+        <button type="button" class="modal-close" id="closeInquiryBtn" aria-label="Close Modal">✕</button>
+      </div>
+      <p class="modal-sub" data-i18n="inqSub">留下您的聯繫方式與需求說明，也可一鍵複製內容透過 LINE / LinkedIn 傳送。</p>
+
+      <form id="inquiryForm">
+        <div class="form-field">
+          <label for="inqType" data-i18n="inqTypeLabel">洽談目的</label>
+          <select id="inqType">
+            <option value="interview" data-i18n="inqOptInterview">面試邀約（全端 / 資深前端 / Staff / FDE / 技術顧問）</option>
+            <option value="collab" data-i18n="inqOptCollab">專案合作（AI 虛擬人 / 即時 3D / WebGL / React）</option>
+            <option value="exchange" data-i18n="inqOptExchange">技術交流 / 分享邀約</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="inqName" data-i18n="inqNameLabel">您的稱呼 / 招募窗口 *</label>
+          <input type="text" id="inqName" required placeholder="例如：王小明 / HR Lead" />
+        </div>
+
+        <div class="form-field">
+          <label for="inqOrg" data-i18n="inqOrgLabel">公司 / 團隊名稱</label>
+          <input type="text" id="inqOrg" placeholder="例如：AI 應用團隊 / 科技公司" />
+        </div>
+
+        <div class="form-field">
+          <label for="inqContact" data-i18n="inqContactLabel">回覆聯繫方式（Email / LINE / LinkedIn）*</label>
+          <input type="text" id="inqContact" required placeholder="例如：name@company.com 或 LINE ID" />
+        </div>
+
+        <div class="form-field">
+          <label for="inqMsg" data-i18n="inqMsgLabel">職缺資訊 / 合作內容簡述 *</label>
+          <textarea id="inqMsg" required placeholder="請簡述職缺角色、合作需求或方便聯繫的時間..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary" data-i18n="inqSubmitBtn">送出聯絡資訊</button>
+          <button type="button" class="btn-secondary" id="copyInquiryBtn" data-i18n="inqCopyBtn">複製洽談內容</button>
+        </div>
+
+        <div class="inquiry-status" id="inquiryStatus" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Corner Background Music Player -->
+  <aside class="bgm-widget" aria-label="Background Music Player">
+    <video
+      id="bgmPlayer"
+      src="https://img.ai365.fans/artworks/271a8d2b-3742-4600-b78f-82ee34607e43/r5p8p8gokhj.mp4"
+      loop
+      preload="metadata"
+      playsinline
+      style="display: none;"
+    ></video>
+
+    <button type="button" class="bgm-btn" id="bgmToggleBtn" aria-label="Play or Pause Background Music">
+      <svg id="iconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+      <svg id="iconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display: none;" aria-hidden="true">
+        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+      </svg>
+    </button>
+
+    <div class="bgm-info">
+      <span class="bgm-title" data-i18n="bgmTitle">午後秋日旋律</span>
+      <span class="bgm-status" id="bgmStatus" data-i18n="bgmPaused">已暫停・點擊播放</span>
+    </div>
+
+    <div class="bgm-eq paused" id="bgmEq" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <button type="button" class="bgm-btn secondary-icon" id="bgmMuteBtn" aria-label="Mute or Unmute">
+      <svg id="iconVolOn" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
+      </svg>
+      <svg id="iconVolOff" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display: none;" aria-hidden="true">
+        <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+      </svg>
+    </button>
+  </aside>
+
+  <script>
+    (function () {
+      "use strict";
+
+      try {
+        const i18nData = {
+          "zh-Hant": {
+            pageTitle: "Ting-Wei Yang | 資深軟體工程師 & AI 應用開發者",
+            readTime: "約 3 分鐘閱讀",
+            navHero: "30秒速覽",
+            navImpact: "關鍵戰績",
+            navJourney: "職涯軌跡",
+            navSkills: "技術光譜",
+            navNext: "工作哲學與下一步",
+            navContactBtn: "洽談 / 邀約",
+            inqTitle: "合作洽談 / 面試邀約",
+            inqSub: "留下您的聯繫方式與需求說明，也可一鍵複製內容透過 LINE / LinkedIn 傳送。",
+            inqTypeLabel: "洽談目的",
+            inqOptInterview: "面試邀約（全端 / 資深前端 / Staff / FDE / 技術顧問）",
+            inqOptCollab: "專案合作（AI 虛擬人 / 即時 3D / WebGL / React）",
+            inqOptExchange: "技術交流 / 分享邀約",
+            inqNameLabel: "您的稱呼 / 招募窗口 *",
+            inqOrgLabel: "公司 / 團隊名稱",
+            inqContactLabel: "回覆聯繫方式（Email / LINE / LinkedIn）*",
+            inqMsgLabel: "職缺資訊 / 合作內容簡述 *",
+            inqCopyBtn: "複製洽談內容",
+            inqSubmitBtn: "送出聯絡資訊",
+            inqSentMsg: "✓ 已記錄您的聯絡資訊！建議同時複製內容透過 LINE (master518619) 或 LinkedIn 聯繫，確保即時收到。",
+            inqCopiedMsg: "✓ 已複製洽談與邀約內容到剪貼簿！",
+            heroTag1: "即時 3D 與網頁前端",
+            heroTag2: "AI 虛擬人 0→1",
+            heroTag3: "5–8 人工程管理",
+            heroName: "Ting-Wei Yang",
+            heroHeadline: "資深軟體工程師｜即時 3D 與網頁前端（WebGL、React）｜AI 虛擬人產品 0→1｜帶領 5-8 人團隊｜朝後端與全端發展",
+            heroSummary: "具備產品思維的資深軟體工程師，擁有約 8 年軟體工程經驗（約 6 年 Unity、約 2 年 WebGL 與 React），並包含約 2 年帶領 5–8 人工程團隊的實務經驗。長期深耕 3D Avatar、VR 與即時多人互動，現正重返一線開發，結合前端體驗、後端架構與 AI 應用，朝全端工程師、Staff Engineer 與 FDE（Forward Deployed Engineer）邁進。",
+            metric1Val: "約 8 年",
+            metric1Label: "軟體工程經驗（含約 2 年管理）",
+            metric2Val: "0 → 1",
+            metric2Label: "AI 虛擬人網頁產品主導落地",
+            metric3Val: "5 → 7 點",
+            metric3Label: "約 8 個月每人 Sprint 產能提升",
+            metric4Val: "100 CCU",
+            metric4Label: "VR 社群單場同步（單房約 30 人）",
+            ctaPrimary: "3 分鐘快速認識我",
+            ctaSecondary: "複製精簡自介",
+            portraitCaption: "秋日水彩與立體視覺形象｜知性・沉思・創作",
+            bgmTitle: "午後秋日旋律",
+            bgmPlaying: "播放中・循環",
+            bgmPaused: "已暫停・點擊播放",
+            bgmBlocked: "點擊播放背景音樂",
+            lineCopiedToast: "✓ 已複製 LINE ID：master518619"
+          },
+          "en": {
+            pageTitle: "Ting-Wei Yang | Senior Software Engineer & AI Builder",
+            readTime: "~3 min read",
+            navHero: "30s Snapshot",
+            navImpact: "Key Impact",
+            navJourney: "Journey",
+            navSkills: "Skill Matrix",
+            navNext: "Philosophy & Next",
+            navContactBtn: "Inquire / Hire",
+            inqTitle: "Collaboration or Interview Inquiry",
+            inqSub: "Leave your contact details and message below, or copy the formatted note to share via LINE or LinkedIn.",
+            inqTypeLabel: "Inquiry Type",
+            inqOptInterview: "Interview Invitation (Full-Stack / Senior FE / Staff / FDE)",
+            inqOptCollab: "Project Collaboration (AI Avatar / Real-Time 3D / WebGL / React)",
+            inqOptExchange: "Tech Exchange / Speaking",
+            inqNameLabel: "Your Name / Recruiter *",
+            inqOrgLabel: "Company / Organization",
+            inqContactLabel: "Reply Contact (Email / LINE / LinkedIn) *",
+            inqMsgLabel: "Role Details or Collaboration Scope *",
+            inqCopyBtn: "Copy Inquiry Note",
+            inqSubmitBtn: "Send Inquiry",
+            inqSentMsg: "✓ Inquiry details recorded! You can also copy & paste directly to LINE (master518619) or LinkedIn for fastest response.",
+            inqCopiedMsg: "✓ Inquiry note copied to clipboard!",
+            heroTag1: "Real-Time 3D & Web",
+            heroTag2: "AI Avatar 0→1",
+            heroTag3: "Team of 5–8 Lead",
+            heroName: "Ting-Wei Yang",
+            heroHeadline: "Senior Software Engineer | Real-Time 3D & Web Frontend (WebGL, React) | Shipped AI Avatar Product 0→1 | Former Engineering Manager (Team of 5-8) | Growing into Backend & Full-Stack",
+            heroSummary: "Product-minded software engineer with ~8 years of software development experience (~6 years Unity, ~2 years WebGL & React), including ~2 years leading a 5–8 person engineering team. Experienced across 3D avatars, VR, and real-time multiplayer systems—returning to hands-on engineering to combine frontend UX, backend architecture, and AI applications toward Full-Stack, Staff Engineer, and FDE roles.",
+            metric1Val: "~8 Yrs",
+            metric1Label: "Engineering Exp. (~2 Yrs Mgmt)",
+            metric2Val: "0 → 1",
+            metric2Label: "Web AI Avatar Product Shipped",
+            metric3Val: "5 → 7 pts",
+            metric3Label: "Sprint Velocity Gain in ~8 Mos",
+            metric4Val: "100 CCU",
+            metric4Label: "VR Event Sync (~30 Per Room)",
+            ctaPrimary: "Read 3-Min Overview",
+            ctaSecondary: "Copy Short Bio",
+            portraitCaption: "Autumn Watercolor & Voxel Persona",
+            bgmTitle: "Afternoon Autumn Breeze",
+            bgmPlaying: "Playing · Loop",
+            bgmPaused: "Paused · Tap Play",
+            bgmBlocked: "Tap to Play Music",
+            lineCopiedToast: "✓ Copied LINE ID: master518619"
+          }
+        };
+
+        let currentLang = "zh-Hant";
+
+        function applyLanguage(lang) {
+          currentLang = i18nData[lang] ? lang : "zh-Hant";
+          document.documentElement.lang = currentLang;
+          document.title = i18nData[currentLang].pageTitle;
+
+          const dict = i18nData[currentLang];
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            const key = el.getAttribute("data-i18n");
+            if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+              el.textContent = dict[key];
+            }
+          });
+
+          const langLabel = document.getElementById("langLabel");
+          if (langLabel) {
+            langLabel.textContent = currentLang === "zh-Hant" ? "EN / 中文" : "中文 / EN";
+          }
+
+          updateBgmStatusLabel();
+        }
+
+        const langBtn = document.getElementById("langBtn");
+        if (langBtn) {
+          langBtn.addEventListener("click", () => {
+            applyLanguage(currentLang === "zh-Hant" ? "en" : "zh-Hant");
+          });
+        }
+
+        const progressBar = document.getElementById("readProgress");
+        function updateProgress() {
+          if (!progressBar) return;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+          progressBar.style.width = pct.toFixed(1) + "%";
+        }
+        window.addEventListener("scroll", updateProgress, { passive: true });
+        window.addEventListener("resize", updateProgress, { passive: true });
+        updateProgress();
+
+        const revealEls = document.querySelectorAll(".reveal");
+        if ("IntersectionObserver" in window) {
+          revealEls.forEach((el, idx) => {
+            if (idx > 0) {
+              el.classList.add("will-animate");
+            } else {
+              el.classList.add("visible");
+            }
+          });
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("visible");
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.04, rootMargin: "0px 0px -10px 0px" }
+          );
+          document.querySelectorAll(".reveal.will-animate").forEach((el) => observer.observe(el));
+        } else {
+          revealEls.forEach((el) => el.classList.add("visible"));
+        }
+
+        const filterBtns = document.querySelectorAll(".filter-btn");
+        const skillCards = document.querySelectorAll(".skill-card");
+
+        filterBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const filter = btn.getAttribute("data-filter") || "all";
+            filterBtns.forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle("active", active);
+              b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+
+            skillCards.forEach((card) => {
+              const cat = card.getAttribute("data-category") || "";
+              const show = filter === "all" || cat === filter;
+              card.style.display = show ? "" : "none";
+            });
+          });
+        });
+
+        function copyToClipboard(text) {
+          if (!text) return false;
+          try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+              navigator.clipboard.writeText(text).catch(() => {});
+              return true;
+            }
+          } catch (_) {}
+
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          let ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (_) {
+            ok = false;
+          }
+          document.body.removeChild(textarea);
+          return ok;
+        }
+
+        const shortBioZh =
+          "Ting-Wei Yang｜資深軟體工程師（約8年經驗、約2年5-8人工程管理）。專注即時3D互動與網頁前端（WebGL、React、Unity、Cocos），主導AI虛擬人產品0→1，建立Cocos Builder與AWS CloudFront自動化美術管線，並推動Sprint每人產能從約5點提升至約7點。現正拓展Python後端、資料庫與雲端架構，朝全端工程師、Staff Engineer與FDE發展。原則：Outcome over Output。";
+
+        const shortBioEn =
+          "Ting-Wei Yang | Senior Software Engineer (~8 yrs exp., ~2 yrs leading a team of 5-8). Focused on real-time 3D and web frontend (WebGL, React, Unity, Cocos), shipping an AI virtual human product 0→1, automating 3D/media asset delivery via Cocos Builder & AWS CloudFront, and lifting sprint velocity from ~5 to ~7 pts/person. Expanding into Python backend, databases, and cloud toward Full-Stack, Staff Engineer, and FDE. Principle: Outcome over Output.";
+
+        const copyFeedback = document.getElementById("copyFeedback");
+        let feedbackTimer = null;
+
+        function showFeedbackMessage(msg) {
+          if (!copyFeedback) return;
+          copyFeedback.textContent = msg;
+          copyFeedback.classList.add("show");
+          clearTimeout(feedbackTimer);
+          feedbackTimer = setTimeout(() => {
+            copyFeedback.classList.remove("show");
+          }, 3200);
+        }
+
+        function handleCopyBio() {
+          const text = currentLang === "zh-Hant" ? shortBioZh : shortBioEn;
+          copyToClipboard(text);
+          showFeedbackMessage(
+            currentLang === "zh-Hant"
+              ? "✓ 已複製精簡個人介紹到剪貼簿！"
+              : "✓ Short bio copied to clipboard!"
+          );
+        }
+
+        const copyHeroBtn = document.getElementById("copyHeroBtn");
+        const copyFooterBtn = document.getElementById("copyFooterBtn");
+        const openInquiryFooterBtn = document.getElementById("openInquiryFooterBtn");
+        if (copyHeroBtn) copyHeroBtn.addEventListener("click", handleCopyBio);
+        if (copyFooterBtn) copyFooterBtn.addEventListener("click", handleCopyBio);
+        if (openInquiryFooterBtn) openInquiryFooterBtn.addEventListener("click", openInquiryModal);
+
+        document.querySelectorAll("[data-copy-line]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const lineId = el.getAttribute("data-copy-line") || "master518619";
+            copyToClipboard(lineId);
+            showFeedbackMessage(i18nData[currentLang].lineCopiedToast);
+          });
+        });
+
+        const openInquiryBtn = document.getElementById("openInquiryBtn");
+        const closeInquiryBtn = document.getElementById("closeInquiryBtn");
+        const inquiryModalBackdrop = document.getElementById("inquiryModalBackdrop");
+        const inquiryForm = document.getElementById("inquiryForm");
+        const copyInquiryBtn = document.getElementById("copyInquiryBtn");
+        const inquiryStatus = document.getElementById("inquiryStatus");
+        const inqType = document.getElementById("inqType");
+        const inqName = document.getElementById("inqName");
+        const inqOrg = document.getElementById("inqOrg");
+        const inqContact = document.getElementById("inqContact");
+        const inqMsg = document.getElementById("inqMsg");
+
+        // 請將下方 GAS_WEB_APP_URL 替換為你部署完成的 Google Apps Script Web App 網址（.../exec）
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzgjtEHSU7IpWv3pg1Jg5U3c8qfI4Yib2iO4_UshSsCWCaWZzsVOyUGVFVSvaXcHZd8/exec";
+        const INQUIRY_TOKEN = ""; // 若 GAS 端有設定驗證金鑰可填入，否則留空即可
+
+        function openInquiryModal() {
+          if (!inquiryModalBackdrop) return;
+          if (inquiryStatus) inquiryStatus.classList.remove("show");
+          inquiryModalBackdrop.classList.add("open");
+          setTimeout(() => {
+            if (inqName) inqName.focus();
+          }, 60);
+        }
+
+        function closeInquiryModal() {
+          if (!inquiryModalBackdrop) return;
+          inquiryModalBackdrop.classList.remove("open");
+        }
+
+        function buildInquirySummary() {
+          const typeText =
+            inqType && inqType.options && inqType.options[inqType.selectedIndex]
+              ? inqType.options[inqType.selectedIndex].text
+              : (inqType ? inqType.value : "");
+          return [
+            "【洽談 / 面試邀約】",
+            "類型：" + typeText,
+            "姓名/窗口：" + ((inqName && inqName.value.trim()) || "-"),
+            "公司/團隊：" + ((inqOrg && inqOrg.value.trim()) || "-"),
+            "聯繫方式：" + ((inqContact && inqContact.value.trim()) || "-"),
+            "內容說明：" + ((inqMsg && inqMsg.value.trim()) || "-")
+          ].join("\n");
+        }
+
+        function getInquiryPayload() {
+          const typeCode = inqType ? inqType.value : "";
+          const typeLabel =
+            inqType && inqType.options && inqType.options[inqType.selectedIndex]
+              ? inqType.options[inqType.selectedIndex].text
+              : typeCode;
+
+          return {
+            token: INQUIRY_TOKEN,
+            submittedAt: new Date().toISOString(),
+            lang: currentLang,
+            inquiryTypeCode: typeCode,
+            inquiryType: typeLabel,
+            name: inqName ? inqName.value.trim() : "",
+            organization: inqOrg ? inqOrg.value.trim() : "",
+            contact: inqContact ? inqContact.value.trim() : "",
+            message: inqMsg ? inqMsg.value.trim() : "",
+            pageUrl: window.location.href
+          };
+        }
+
+        async function postInquiryToGoogleSheet(payload) {
+          if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.indexOf("YOUR_DEPLOYMENT_ID") !== -1) {
+            return { skipped: true };
+          }
+
+          // 使用 text/plain 搭配 mode: "no-cors" 避開瀏覽器對 GAS 跨網域預檢（CORS Preflight）的阻擋
+          await fetch(GAS_WEB_APP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          return { skipped: false, ok: true };
+        }
+
+        if (openInquiryBtn) {
+          openInquiryBtn.addEventListener("click", openInquiryModal);
+        }
+
+        if (closeInquiryBtn) {
+          closeInquiryBtn.addEventListener("click", closeInquiryModal);
+        }
+
+        if (inquiryModalBackdrop) {
+          inquiryModalBackdrop.addEventListener("click", (e) => {
+            if (e.target === inquiryModalBackdrop) {
+              closeInquiryModal();
+            }
+          });
+        }
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && inquiryModalBackdrop && inquiryModalBackdrop.classList.contains("open")) {
+            closeInquiryModal();
+          }
+        });
+
+        if (copyInquiryBtn) {
+          copyInquiryBtn.addEventListener("click", () => {
+            copyToClipboard(buildInquirySummary());
+            if (inquiryStatus) {
+              inquiryStatus.textContent = i18nData[currentLang].inqCopiedMsg;
+              inquiryStatus.classList.add("show");
+            }
+          });
+        }
+
+        if (inquiryForm) {
+          const submitBtn = inquiryForm.querySelector('button[type="submit"]');
+          inquiryForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const payload = getInquiryPayload();
+            copyToClipboard(buildInquirySummary());
+
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+              const result = await postInquiryToGoogleSheet(payload);
+              if (inquiryStatus) {
+                if (result && result.skipped) {
+                  inquiryStatus.textContent =
+                    currentLang === "zh-Hant"
+                      ? "✓ 已複製內容至剪貼簿！（尚未設定 GAS_WEB_APP_URL，完成部署後將自動寫入 Google 試算表）"
+                      : "✓ Copied to clipboard! (GAS_WEB_APP_URL is not configured yet.)";
+                } else {
+                  inquiryStatus.textContent = i18nData[currentLang].inqSentMsg;
+                }
+                inquiryStatus.classList.add("show");
+              }
+              inquiryForm.reset();
+            } catch (_) {
+              if (inquiryStatus) {
+                inquiryStatus.textContent =
+                  currentLang === "zh-Hant"
+                    ? "✓ 已複製內容至剪貼簿；若背景寫入未成功，可透過 LINE (master518619) 或 LinkedIn 聯繫。"
+                    : "✓ Copied to clipboard; if sheet submission did not go through, reach out via LINE (master518619) or LinkedIn.";
+                inquiryStatus.classList.add("show");
+              }
+            } finally {
+              if (submitBtn) submitBtn.disabled = false;
+            }
+          });
+        }
+
+        const bgmPlayer = document.getElementById("bgmPlayer");
+        const bgmToggleBtn = document.getElementById("bgmToggleBtn");
+        const bgmMuteBtn = document.getElementById("bgmMuteBtn");
+        const bgmStatus = document.getElementById("bgmStatus");
+        const bgmEq = document.getElementById("bgmEq");
+        const iconPlay = document.getElementById("iconPlay");
+        const iconPause = document.getElementById("iconPause");
+        const iconVolOn = document.getElementById("iconVolOn");
+        const iconVolOff = document.getElementById("iconVolOff");
+
+        let isPlaying = false;
+        let autoplayBlocked = false;
+
+        function updateBgmStatusLabel() {
+          if (!bgmStatus) return;
+          const dict = i18nData[currentLang];
+          if (isPlaying) {
+            bgmStatus.textContent = dict.bgmPlaying;
+          } else if (autoplayBlocked) {
+            bgmStatus.textContent = dict.bgmBlocked;
+          } else {
+            bgmStatus.textContent = dict.bgmPaused;
+          }
+        }
+
+        function syncPlayVisuals(playing) {
+          isPlaying = playing;
+          if (iconPlay) iconPlay.style.display = playing ? "none" : "block";
+          if (iconPause) iconPause.style.display = playing ? "block" : "none";
+          if (bgmEq) bgmEq.classList.toggle("paused", !playing);
+          updateBgmStatusLabel();
+        }
+
+        function syncMuteVisuals(muted) {
+          if (iconVolOn) iconVolOn.style.display = muted ? "none" : "block";
+          if (iconVolOff) iconVolOff.style.display = muted ? "block" : "none";
+        }
+
+        async function playBgm() {
+          if (!bgmPlayer) return;
+          try {
+            bgmPlayer.volume = 0.45;
+            await bgmPlayer.play();
+            autoplayBlocked = false;
+            syncPlayVisuals(true);
+          } catch (_) {
+            autoplayBlocked = true;
+            syncPlayVisuals(false);
+          }
+        }
+
+        function pauseBgm() {
+          if (!bgmPlayer) return;
+          bgmPlayer.pause();
+          syncPlayVisuals(false);
+        }
+
+        if (bgmToggleBtn) {
+          bgmToggleBtn.addEventListener("click", () => {
+            if (isPlaying) {
+              pauseBgm();
+            } else {
+              playBgm();
+            }
+          });
+        }
+
+        if (bgmMuteBtn && bgmPlayer) {
+          bgmMuteBtn.addEventListener("click", () => {
+            bgmPlayer.muted = !bgmPlayer.muted;
+            syncMuteVisuals(bgmPlayer.muted);
+          });
+        }
+
+        if (bgmPlayer) {
+          bgmPlayer.addEventListener("play", () => syncPlayVisuals(true));
+          bgmPlayer.addEventListener("pause", () => syncPlayVisuals(false));
+          bgmPlayer.addEventListener("error", () => {
+            if (bgmStatus) {
+              bgmStatus.textContent = currentLang === "zh-Hant" ? "音訊暫無法載入" : "Audio unavailable";
+            }
+          });
+        }
+
+        function unlockAudioOnFirstGesture() {
+          if (!isPlaying && bgmPlayer && bgmPlayer.paused) {
+            playBgm();
+          }
+          window.removeEventListener("pointerdown", unlockAudioOnFirstGesture);
+          window.removeEventListener("keydown", unlockAudioOnFirstGesture);
+        }
+
+        window.addEventListener("pointerdown", unlockAudioOnFirstGesture, { passive: true });
+        window.addEventListener("keydown", unlockAudioOnFirstGesture, { passive: true });
+
+        window.addEventListener("load", () => {
+          const yearSpan = document.getElementById("yearSpan");
+          if (yearSpan) yearSpan.textContent = String(new Date().getFullYear());
+          applyLanguage("zh-Hant");
+          playBgm();
+        });
+      } catch (err) {
+        if (window.console && typeof window.console.error === "function") {
+          window.console.error("[Profile Init Error]", err);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
