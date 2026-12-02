@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>自動化月結樞紐分析報表系統</title>
   
-  <!-- 引用同層資料夾下的本地 SheetJS 函式庫 (完全離線運作) -->
-  <script src="./xlsx.full.min.js"></script>
+  <!-- 引用同層資料夾下的本地 ExcelJS 函式庫 (完全離線運作) -->
+  <script src="./exceljs.min.js"></script>
 
   <style>
     /* ==========================================================================
@@ -639,12 +639,12 @@
     </div>
   </header>
 
-  <!-- 缺漏 SheetJS 函式庫警告提示區 -->
+  <!-- 缺漏 ExcelJS 函式庫警告提示區 -->
   <div id="libErrorAlert" class="alert-box alert-danger" role="alert">
     <div class="alert-icon">⚠️</div>
     <div class="alert-content">
-      <strong>未偵測到本地 Excel 解析函式庫（xlsx.full.min.js）！</strong>
-      請確認您已下載 SheetJS 的 <code>xlsx.full.min.js</code> 檔案，並將它放置於與本網頁（<code>index.html</code>）<strong>相同的資料夾</strong>中，然後重新整理此頁面即可正常上傳 Excel。
+      <strong>未偵測到本地 Excel 解析函式庫（exceljs.min.js）！</strong>
+      請確認您已將 <code>exceljs.min.js</code> 檔案放置於與本網頁（<code>index.html</code>）<strong>相同的資料夾</strong>中，然後重新整理此頁面即可正常上傳與匯出 Excel。
       <div style="margin-top: 8px; font-size: 0.85rem;">
         💡 提示：在放入函式庫之前，您仍可點擊下方的「載入內建範例資料測試」按鈕來預覽樞紐分析報表效果。
       </div>
@@ -670,13 +670,13 @@
         <line x1="12" y1="3" x2="12" y2="15"></line>
       </svg>
       <div class="upload-title">將每月的 Excel 報表拖曳至此處，或點擊選擇檔案</div>
-      <div class="upload-desc">支援格式：.xlsx、.xls（資料完全於本機瀏覽器處理，不會上傳至任何伺服器）</div>
+      <div class="upload-desc">支援格式：.xlsx（資料完全於本機瀏覽器處理，不會上傳至任何伺服器）</div>
       
       <div class="upload-actions">
         <button type="button" id="selectFileBtn" class="btn btn-primary">選擇 Excel 檔案</button>
         <button type="button" id="loadDemoBtn" class="btn btn-outline">載入內建範例資料測試</button>
       </div>
-      <input type="file" id="fileInput" accept=".xlsx, .xls" style="display: none;">
+      <input type="file" id="fileInput" accept=".xlsx" style="display: none;">
     </div>
 
     <!-- 已載入檔案資訊列 -->
@@ -835,7 +835,7 @@ const PIVOT_CONFIG = {
  * ============================================================================
  */
 const AppState = {
-  isXlsxLoaded: typeof window.XLSX !== "undefined",
+  isExcelJsLoaded: typeof window.ExcelJS !== "undefined",
   activeView: "VIEW_A",
   currentFileName: "",
   currentSheetName: "",
@@ -852,19 +852,19 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /**
- * 檢查本地 xlsx.full.min.js 是否正確載入
+ * 檢查本地 exceljs.min.js 是否正確載入
  */
 function initEnvironmentCheck() {
   const libAlert = document.getElementById("libErrorAlert");
   const selectBtn = document.getElementById("selectFileBtn");
   const exportBtn = document.getElementById("exportExcelBtn");
 
-  if (!AppState.isXlsxLoaded) {
+  if (!AppState.isExcelJsLoaded) {
     libAlert.classList.add("show");
     selectBtn.disabled = true;
-    selectBtn.title = "請先將 xlsx.full.min.js 放入同層資料夾";
+    selectBtn.title = "請先將 exceljs.min.js 放入同層資料夾";
     exportBtn.disabled = true;
-    exportBtn.title = "請先將 xlsx.full.min.js 放入同層資料夾";
+    exportBtn.title = "請先將 exceljs.min.js 放入同層資料夾";
   }
 }
 
@@ -900,12 +900,12 @@ function bindEvents() {
   // 點擊選擇檔案
   selectFileBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (!AppState.isXlsxLoaded) return;
+    if (!AppState.isExcelJsLoaded) return;
     fileInput.click();
   });
 
   dropZone.addEventListener("click", () => {
-    if (!AppState.isXlsxLoaded) return;
+    if (!AppState.isExcelJsLoaded) return;
     fileInput.click();
   });
 
@@ -930,8 +930,8 @@ function bindEvents() {
   dropZone.addEventListener("drop", (e) => {
     e.preventDefault();
     dropZone.classList.remove("dragover");
-    if (!AppState.isXlsxLoaded) {
-      showSystemMessage("無法解析檔案", "尚未載入本地 xlsx.full.min.js 函式庫，請先將該檔案放入同層資料夾。", true);
+    if (!AppState.isExcelJsLoaded) {
+      showSystemMessage("無法解析檔案", "尚未載入本地 exceljs.min.js 函式庫，請先將該檔案放入同層資料夾。", true);
       return;
     }
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
@@ -983,98 +983,130 @@ function bindEvents() {
 }
 
 /**
- * 在畫面上顯示目前設定的樞紐規則摘要
+ * 讀取並解析使用者上傳的 Excel 檔案 (.xlsx) - 使用 ExcelJS
  */
-function renderRuleSummary() {
-  const box = document.getElementById("ruleSummaryBox");
-  const rowText = PIVOT_CONFIG.rowSecondary 
-    ? `${PIVOT_CONFIG.rowPrimary} ＞ ${PIVOT_CONFIG.rowSecondary}` 
-    : PIVOT_CONFIG.rowPrimary;
-  const colText = PIVOT_CONFIG.colDimension || "無 (直接彙總各指標)";
-  const valText = PIVOT_CONFIG.values.map(v => `${v.label}(${v.agg})`).join("、");
-  const filterText = (PIVOT_CONFIG.filters && PIVOT_CONFIG.filters.length > 0)
-    ? PIVOT_CONFIG.filters.map(f => {
-        if (f.operator === "NOT_EMPTY_OR_ZERO") return `排除「${f.field}」為空值或 0`;
-        return `${f.field} ${f.operator === 'NOT_EQUALS' ? '≠' : '='} "${f.value}"`;
-      }).join(" 且 ")
-    : "無";
+async function handleExcelFile(file) {
+  hideSystemMessage();
 
-  box.innerHTML = `
-    <span><strong>目前視角：</strong>${escapeHtml(PIVOT_CONFIG.viewName || "預設報表")}</span>
-    <span><strong>列維度：</strong>${escapeHtml(rowText)}</span>
-    <span><strong>欄維度：</strong>${escapeHtml(colText)}</span>
-    <span><strong>彙總指標：</strong>${escapeHtml(valText)}</span>
-    <span><strong>預設過濾：</strong>${escapeHtml(filterText)}</span>
-  `;
+  if (!AppState.isExcelJsLoaded) {
+    showSystemMessage("無法解析檔案", "尚未載入本地 exceljs.min.js 函式庫，請先將該檔案放入同層資料夾。", true);
+    return;
+  }
+
+  const validExt = /\.xlsx$/i.test(file.name);
+  if (!validExt) {
+    showSystemMessage("檔案格式不符", "ExcelJS 支援標準 .xlsx 格式，請上傳副檔名為 .xlsx 的 Excel 檔案。", true);
+    return;
+  }
+
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(arrayBuffer);
+
+    if (!workbook.worksheets || workbook.worksheets.length === 0) {
+      showSystemMessage("Excel 內容異常", "此 Excel 檔案中沒有包含任何工作表。", true);
+      return;
+    }
+
+    // 決定要讀取的工作表 (若設定檔未指定，則讀取第一個工作表)
+    let worksheet = workbook.worksheets[0];
+    if (PIVOT_CONFIG.sheetName && PIVOT_CONFIG.sheetName.trim() !== "") {
+      const targetName = PIVOT_CONFIG.sheetName.trim();
+      const foundSheet = workbook.getWorksheet(targetName);
+      if (foundSheet) {
+        worksheet = foundSheet;
+      } else {
+        const availableNames = workbook.worksheets.map(ws => ws.name).join("、");
+        showSystemMessage(
+          "找不到指定工作表",
+          `Excel 中找不到名為「${targetName}」的工作表（現有工作表：${availableNames}）。`,
+          true
+        );
+        return;
+      }
+    }
+
+    const headerRowNum = Math.max(1, PIVOT_CONFIG.headerRow || 1);
+    const headerRow = worksheet.getRow(headerRowNum);
+    const colHeaderMap = new Map(); // colIndex -> headerName
+
+    headerRow.eachCell({ includeEmpty: false }, (cell, colNumber) => {
+      const headerText = String(extractExcelJsCellValue(cell) ?? "").trim();
+      if (headerText) {
+        colHeaderMap.set(colNumber, headerText);
+      }
+    });
+
+    if (colHeaderMap.size === 0) {
+      showSystemMessage("工作表無標題", `在工作表「${worksheet.name}」的第 ${headerRowNum} 列找不到任何欄位名稱。`, true);
+      return;
+    }
+
+    const jsonRows = [];
+    worksheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+      if (rowNumber <= headerRowNum) return;
+
+      const rowObj = {};
+      let hasAnyValue = false;
+
+      colHeaderMap.forEach((headerName, colNumber) => {
+        const cell = row.getCell(colNumber);
+        const val = extractExcelJsCellValue(cell);
+        rowObj[headerName] = val;
+        if (val !== "" && val !== null && val !== undefined) {
+          hasAnyValue = true;
+        }
+      });
+
+      if (hasAnyValue) {
+        jsonRows.push(rowObj);
+      }
+    });
+
+    if (jsonRows.length === 0) {
+      showSystemMessage("工作表無資料", `工作表「${worksheet.name}」中沒有讀取到任何資料列，請確認資料內容是否正確。`, true);
+      return;
+    }
+
+    processLoadedDataset(file.name, worksheet.name, jsonRows);
+  } catch (err) {
+    console.error("解析 Excel 發生錯誤:", err);
+    showSystemMessage("解析 Excel 失敗", `讀取檔案時發生錯誤：${err.message || "檔案可能已損毀或受密碼保護"}`, true);
+  }
 }
 
 /**
- * 讀取並解析使用者上傳的 Excel 檔案 (.xlsx / .xls)
+ * 萃取 ExcelJS 儲存格的實際值 (相容純值、日期、公式計算結果、富文本與超連結)
  */
-function handleExcelFile(file) {
-  hideSystemMessage();
+function extractExcelJsCellValue(cell) {
+  if (!cell || cell.value === null || cell.value === undefined) return "";
+  const val = cell.value;
 
-  if (!AppState.isXlsxLoaded) {
-    showSystemMessage("無法解析檔案", "尚未載入本地 xlsx.full.min.js 函式庫，請先將該檔案放入同層資料夾。", true);
-    return;
+  if (val instanceof Date) {
+    return val;
   }
-
-  const validExt = /\.(xlsx|xls)$/i.test(file.name);
-  if (!validExt) {
-    showSystemMessage("檔案格式不符", "請上傳副檔名為 .xlsx 或 .xls 的 Excel 檔案。", true);
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = function (e) {
-    try {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: "array", cellDates: true });
-
-      if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
-        showSystemMessage("Excel 內容異常", "此 Excel 檔案中沒有包含任何工作表。", true);
-        return;
+  if (typeof val === "object") {
+    // 公式儲存格：{ formula: '...', result: 123 }
+    if ("result" in val) {
+      if (val.result && typeof val.result === "object" && "error" in val.result) {
+        return "";
       }
-
-      // 決定要讀取的工作表名稱 (若設定檔未指定，則讀取第一個工作表)
-      let targetSheetName = workbook.SheetNames[0];
-      if (PIVOT_CONFIG.sheetName && PIVOT_CONFIG.sheetName.trim() !== "") {
-        if (workbook.SheetNames.includes(PIVOT_CONFIG.sheetName.trim())) {
-          targetSheetName = PIVOT_CONFIG.sheetName.trim();
-        } else {
-          showSystemMessage(
-            "找不到指定工作表",
-            `Excel 中找不到名為「${PIVOT_CONFIG.sheetName}」的工作表（現有工作表：${workbook.SheetNames.join("、")}）。`,
-            true
-          );
-          return;
-        }
-      }
-
-      const worksheet = workbook.Sheets[targetSheetName];
-      const rangeOffset = Math.max(0, (PIVOT_CONFIG.headerRow || 1) - 1);
-      const jsonRows = XLSX.utils.sheet_to_json(worksheet, {
-        range: rangeOffset,
-        defval: ""
-      });
-
-      if (!jsonRows || jsonRows.length === 0) {
-        showSystemMessage("工作表無資料", `工作表「${targetSheetName}」中沒有讀取到任何資料列，請確認標題列位置是否正確。`, true);
-        return;
-      }
-
-      processLoadedDataset(file.name, targetSheetName, jsonRows);
-    } catch (err) {
-      console.error("解析 Excel 發生錯誤:", err);
-      showSystemMessage("解析 Excel 失敗", `讀取檔案時發生錯誤：${err.message || "檔案可能已損毀或受密碼保護"}`, true);
+      return val.result ?? "";
     }
-  };
-
-  reader.onerror = function () {
-    showSystemMessage("檔案讀取失敗", "瀏覽器無法讀取此本機檔案，請確認檔案未被其他程式鎖定。", true);
-  };
-
-  reader.readAsArrayBuffer(file);
+    // 富文本儲存格：{ richText: [{ text: '...' }, ...] }
+    if (Array.isArray(val.richText)) {
+      return val.richText.map(part => part.text || "").join("");
+    }
+    // 超連結儲存格：{ text: '...', hyperlink: '...' }
+    if ("text" in val) {
+      return val.text ?? "";
+    }
+    if ("error" in val) {
+      return "";
+    }
+  }
+  return val;
 }
 
 /**
@@ -1256,6 +1288,27 @@ function applyPeriodFilterAndRender() {
   renderPivotTable(pivotResult);
 }
 
+/**
+ * 渲染目前套用的樞紐分析規則摘要列
+ */
+function renderRuleSummary() {
+  const summaryBox = document.getElementById("ruleSummaryBox");
+  if (!summaryBox) return;
+
+  const rowText = PIVOT_CONFIG.rowSecondary
+    ? `${PIVOT_CONFIG.rowPrimary} ＞ ${PIVOT_CONFIG.rowSecondary}`
+    : PIVOT_CONFIG.rowPrimary;
+  const colText = PIVOT_CONFIG.colDimension || "無（單一彙總檢視）";
+  const valText = PIVOT_CONFIG.values.map(v => `${v.label} (${v.agg})`).join("、");
+
+  summaryBox.innerHTML = `
+    <span><strong>目前視角：</strong>${escapeHtml(PIVOT_CONFIG.viewName)}</span>
+    <span><strong>列維度：</strong>${escapeHtml(rowText)}</span>
+    <span><strong>欄維度：</strong>${escapeHtml(colText)}</span>
+    <span><strong>統計指標：</strong>${escapeHtml(valText)}</span>
+    <span><strong>過濾規則：</strong>排除銷售金額為 0 或空值</span>
+  `;
+}
 
 /**
  * ============================================================================
@@ -1263,339 +1316,338 @@ function applyPeriodFilterAndRender() {
  * ============================================================================
  */
 function computePivotData(records) {
-  const { rowPrimary, rowSecondary, colDimension, values } = PIVOT_CONFIG;
-  const hasSecondary = Boolean(rowSecondary);
-  const hasColDim = Boolean(colDimension);
+  const rowPriField = PIVOT_CONFIG.rowPrimary;
+  const rowSecField = PIVOT_CONFIG.rowSecondary || "";
+  const colField = PIVOT_CONFIG.colDimension || "";
+  const valueConfigs = PIVOT_CONFIG.values;
 
-  // 1. 收集所有不重複的欄維度值 (Columns)
-  const colKeysSet = new Set();
-  if (hasColDim) {
+  // 1. 取得所有不重複的欄維度值 (若無欄維度則使用單一虛擬鍵 "__ALL__")
+  const colSet = new Set();
+  if (colField) {
     records.forEach(r => {
-      const cVal = String(r[colDimension] ?? "(空白)").trim() || "(空白)";
-      colKeysSet.add(cVal);
+      const cVal = String(r[colField] ?? "(未分類)").trim() || "(未分類)";
+      colSet.add(cVal);
     });
+  } else {
+    colSet.add("__ALL__");
   }
-  const colKeys = hasColDim ? Array.from(colKeysSet).sort() : ["__TOTAL__"];
+  const colKeys = Array.from(colSet).sort((a, b) => a.localeCompare(b, "zh-TW"));
 
-  // 2. 建立累加器工廠與更新函式 (支援 SUM, COUNT, COUNT_DISTINCT)
-  function createBucket() {
-    return values.map(v => ({
-      sum: 0,
-      count: 0,
-      distinctSet: v.agg === "COUNT_DISTINCT" ? new Set() : null
-    }));
-  }
+  // 2. 建立階層分組結構: Map<PrimaryKey, Map<SecondaryKey, Record[]>>
+  const groupTree = new Map();
+  records.forEach(r => {
+    const pKey = String(r[rowPriField] ?? "(未分類)").trim() || "(未分類)";
+    const sKey = rowSecField
+      ? (String(r[rowSecField] ?? "(未分類)").trim() || "(未分類)")
+      : "__SINGLE__";
 
-  function addRecordToBucket(bucket, record) {
-    values.forEach((vCfg, idx) => {
-      const rawVal = record[vCfg.field];
-      const cellBucket = bucket[idx];
-
-      if (vCfg.agg === "SUM") {
-        // 移除千分位逗號與貨幣符號後轉數字
-        const num = typeof rawVal === "number" 
-          ? rawVal 
-          : parseFloat(String(rawVal ?? "0").replace(/[,$\s]/g, ""));
-        if (!isNaN(num)) {
-          cellBucket.sum += num;
-        }
-      } else if (vCfg.agg === "COUNT") {
-        if (rawVal !== "" && rawVal !== null && rawVal !== undefined) {
-          cellBucket.count += 1;
-        }
-      } else if (vCfg.agg === "COUNT_DISTINCT") {
-        if (rawVal !== "" && rawVal !== null && rawVal !== undefined) {
-          cellBucket.distinctSet.add(String(rawVal).trim());
-        }
-      }
-    });
-  }
-
-  function getBucketValue(bucket, metricIdx) {
-    const agg = values[metricIdx].agg;
-    const b = bucket[metricIdx];
-    if (agg === "SUM") return b.sum;
-    if (agg === "COUNT") return b.count;
-    if (agg === "COUNT_DISTINCT") return b.distinctSet.size;
-    return 0;
-  }
-
-  // 3. 建立階層資料結構：PrimaryMap -> SecondaryMap -> ColMap -> Bucket
-  const primaryTree = new Map();
-  // 欄總計 (最下方 Grand Total) 累加器：ColKey -> Bucket
-  const grandColTotals = new Map();
-  colKeys.forEach(ck => grandColTotals.set(ck, createBucket()));
-  const grandOverallTotal = createBucket();
-
-  records.forEach(record => {
-    const pKey = String(record[rowPrimary] ?? "(未分類)").trim() || "(未分類)";
-    const sKey = hasSecondary ? (String(record[rowSecondary] ?? "(未指定)").trim() || "(未指定)") : "__SINGLE__";
-    const cKey = hasColDim ? (String(record[colDimension] ?? "(空白)").trim() || "(空白)") : "__TOTAL__";
-
-    if (!primaryTree.has(pKey)) {
-      primaryTree.set(pKey, {
-        secondaryMap: new Map(),
-        subtotalCols: new Map(),
-        subtotalRowTotal: createBucket()
-      });
-      colKeys.forEach(ck => primaryTree.get(pKey).subtotalCols.set(ck, createBucket()));
+    if (!groupTree.has(pKey)) {
+      groupTree.set(pKey, new Map());
     }
-
-    const pNode = primaryTree.get(pKey);
-    if (!pNode.secondaryMap.has(sKey)) {
-      const secCols = new Map();
-      colKeys.forEach(ck => secCols.set(ck, createBucket()));
-      pNode.secondaryMap.set(sKey, {
-        cols: secCols,
-        rowTotal: createBucket()
-      });
+    const secMap = groupTree.get(pKey);
+    if (!secMap.has(sKey)) {
+      secMap.set(sKey, []);
     }
-
-    const sNode = pNode.secondaryMap.get(sKey);
-
-    // 同步更新各層級累加器 (確保 COUNT_DISTINCT 在小計與總計層級也能精準計算不重複數)
-    addRecordToBucket(sNode.cols.get(cKey), record);
-    addRecordToBucket(sNode.rowTotal, record);
-    addRecordToBucket(pNode.subtotalCols.get(cKey), record);
-    addRecordToBucket(pNode.subtotalRowTotal, record);
-    addRecordToBucket(grandColTotals.get(cKey), record);
-    addRecordToBucket(grandOverallTotal, record);
+    secMap.get(sKey).push(r);
   });
 
+  // 輔助函式：針對一組資料列，計算各欄維度與列總計的指標數值
+  function aggregateBucket(bucketRecords) {
+    const byCol = {};
+    colKeys.forEach(cKey => {
+      const subRecords = colField
+        ? bucketRecords.filter(r => (String(r[colField] ?? "(未分類)").trim() || "(未分類)") === cKey)
+        : bucketRecords;
+      byCol[cKey] = calculateMetrics(subRecords, valueConfigs);
+    });
+    const rowTotal = calculateMetrics(bucketRecords, valueConfigs);
+    return { byCol, rowTotal };
+  }
+
+  // 3. 組裝列資料 (含次階層明細與主階層小計)
+  const rows = [];
+  const sortedPrimaryKeys = Array.from(groupTree.keys()).sort((a, b) => a.localeCompare(b, "zh-TW"));
+
+  sortedPrimaryKeys.forEach(pKey => {
+    const secMap = groupTree.get(pKey);
+    const primaryAllRecords = [];
+    const sortedSecondaryKeys = Array.from(secMap.keys()).sort((a, b) => a.localeCompare(b, "zh-TW"));
+
+    sortedSecondaryKeys.forEach((sKey, idx) => {
+      const cellRecords = secMap.get(sKey);
+      primaryAllRecords.push(...cellRecords);
+      const metrics = aggregateBucket(cellRecords);
+
+      rows.push({
+        type: "data",
+        primaryLabel: pKey,
+        secondaryLabel: rowSecField ? sKey : "",
+        isFirstInGroup: idx === 0,
+        byCol: metrics.byCol,
+        rowTotal: metrics.rowTotal
+      });
+    });
+
+    // 若有次階層且啟用小計，則在該主階層下方加入小計列
+    if (rowSecField && PIVOT_CONFIG.showSubtotals) {
+      const subMetrics = aggregateBucket(primaryAllRecords);
+      rows.push({
+        type: "subtotal",
+        primaryLabel: `${pKey} 小計`,
+        secondaryLabel: "",
+        isFirstInGroup: false,
+        byCol: subMetrics.byCol,
+        rowTotal: subMetrics.rowTotal
+      });
+    }
+  });
+
+  // 4. 計算最下方全體總計 (Grand Total)
+  const grandTotal = PIVOT_CONFIG.showColTotals ? aggregateBucket(records) : null;
+
   return {
-    hasSecondary,
-    hasColDim,
+    rowPriField,
+    rowSecField,
+    colField,
     colKeys,
-    primaryTree,
-    grandColTotals,
-    grandOverallTotal,
-    getBucketValue
+    valueConfigs,
+    rows,
+    grandTotal
   };
 }
 
+/**
+ * 依據設定的彙總方式 (SUM, COUNT, COUNT_DISTINCT, AVG) 計算單一儲存格群組的指標陣列
+ */
+function calculateMetrics(records, valueConfigs) {
+  return valueConfigs.map(cfg => {
+    if (!records || records.length === 0) return 0;
+
+    if (cfg.agg === "COUNT") {
+      return records.length;
+    }
+
+    if (cfg.agg === "COUNT_DISTINCT") {
+      const distinctSet = new Set();
+      records.forEach(r => {
+        const val = String(r[cfg.field] ?? "").trim();
+        if (val !== "") distinctSet.add(val);
+      });
+      return distinctSet.size;
+    }
+
+    let sum = 0;
+    let validCount = 0;
+    records.forEach(r => {
+      const raw = r[cfg.field];
+      const num = typeof raw === "number"
+        ? raw
+        : parseFloat(String(raw ?? "").replace(/[,$\s]/g, ""));
+      if (!isNaN(num)) {
+        sum += num;
+        validCount++;
+      }
+    });
+
+    if (cfg.agg === "AVG") {
+      return validCount > 0 ? sum / validCount : 0;
+    }
+    return sum; // 預設 SUM
+  });
+}
 
 /**
  * ============================================================================
- * 【渲染 HTML 表格與同步建立匯出資料矩陣】
+ * 【渲染樞紐分析 HTML 表格並同步建立 Excel 匯出矩陣】
  * ============================================================================
  */
 function renderPivotTable(pivotData) {
-  const table = document.getElementById("pivotTable");
-  const { hasSecondary, hasColDim, colKeys, primaryTree, grandColTotals, grandOverallTotal, getBucketValue } = pivotData;
-  const { rowPrimary, rowSecondary, values, showSubtotals, showRowTotals, showColTotals } = PIVOT_CONFIG;
-  const metricCount = values.length;
+  const tableEl = document.getElementById("pivotTable");
+  const { rowPriField, rowSecField, colField, colKeys, valueConfigs, rows, grandTotal } = pivotData;
+  const exportMatrix = []; // 同步儲存二維陣列供 ExcelJS 匯出使用
 
-  // 同時記錄純文字/數值的二維陣列，供一鍵匯出 Excel 使用
-  const exportMatrix = [];
-  let html = "<thead>";
-
-  // --------------------------------------------------------------------------
-  // A. 建立表頭 (Header)
-  // --------------------------------------------------------------------------
-  const rowSpanAttr = (hasColDim && metricCount > 1) ? `rowspan="2"` : "";
-  const headerRow1Export = [];
-  const headerRow2Export = [];
-
-  html += `<tr class="header-row-1">`;
-  html += `<th class="sticky-col-1 text-left" ${rowSpanAttr}>${escapeHtml(rowPrimary)}</th>`;
-  headerRow1Export.push(rowPrimary);
-  if (hasColDim && metricCount > 1) headerRow2Export.push("");
-
-  if (hasSecondary) {
-    html += `<th class="text-left" ${rowSpanAttr}>${escapeHtml(rowSecondary)}</th>`;
-    headerRow1Export.push(rowSecondary);
-    if (hasColDim && metricCount > 1) headerRow2Export.push("");
+  if (rows.length === 0) {
+    tableEl.innerHTML = `<tbody><tr><td style="padding: 32px; text-align: center; color: var(--text-muted);">目前篩選條件下無符合的資料可顯示</td></tr></tbody>`;
+    AppState.lastPivotMatrix = [];
+    return;
   }
 
-  if (hasColDim) {
-    // 有欄維度展開
+  const hasColDim = Boolean(colField);
+  const multiMetrics = valueConfigs.length > 1;
+  const isTwoRowHeader = hasColDim && multiMetrics;
+  const showRowTotals = hasColDim && PIVOT_CONFIG.showRowTotals;
+
+  // --- 1. 建立表頭 (thead) ---
+  let theadHtml = "<thead>";
+  if (isTwoRowHeader) {
+    // 雙層表頭：第一層為欄維度分類，第二層為各指標名稱
+    const headerRow1 = [rowPriField];
+    const headerRow2 = [""];
+    if (rowSecField) {
+      headerRow1.push(rowSecField);
+      headerRow2.push("");
+    }
+
+    theadHtml += `<tr>`;
+    theadHtml += `<th rowspan="2" class="sticky-col-1 text-left">${escapeHtml(rowPriField)}</th>`;
+    if (rowSecField) {
+      theadHtml += `<th rowspan="2" class="text-left">${escapeHtml(rowSecField)}</th>`;
+    }
+
     colKeys.forEach(cKey => {
-      if (metricCount === 1) {
-        html += `<th>${escapeHtml(cKey)} (${escapeHtml(values[0].label)})</th>`;
-        headerRow1Export.push(`${cKey} (${values[0].label})`);
-      } else {
-        html += `<th colspan="${metricCount}">${escapeHtml(cKey)}</th>`;
-        values.forEach((v, idx) => {
-          headerRow1Export.push(idx === 0 ? cKey : "");
-          headerRow2Export.push(v.label);
-        });
-      }
+      theadHtml += `<th colspan="${valueConfigs.length}">${escapeHtml(cKey)}</th>`;
+      valueConfigs.forEach((v, idx) => {
+        headerRow1.push(idx === 0 ? cKey : "");
+        headerRow2.push(v.label);
+      });
     });
 
-    // 右側列總計表頭
     if (showRowTotals) {
-      if (metricCount === 1) {
-        html += `<th>列總計 (${escapeHtml(values[0].label)})</th>`;
-        headerRow1Export.push(`列總計 (${values[0].label})`);
-      } else {
-        html += `<th colspan="${metricCount}">列總計</th>`;
-        values.forEach((v, idx) => {
-          headerRow1Export.push(idx === 0 ? "列總計" : "");
-          headerRow2Export.push(v.label);
-        });
-      }
+      theadHtml += `<th colspan="${valueConfigs.length}">列總計</th>`;
+      valueConfigs.forEach((v, idx) => {
+        headerRow1.push(idx === 0 ? "列總計" : "");
+        headerRow2.push(v.label);
+      });
     }
-    html += `</tr>`;
-    exportMatrix.push(headerRow1Export);
+    theadHtml += `</tr><tr class="header-row-2">`;
 
-    // 若有多個指標，產生第二層指標表頭
-    if (metricCount > 1) {
-      html += `<tr class="header-row-2">`;
-      colKeys.forEach(() => {
-        values.forEach(v => {
-          html += `<th>${escapeHtml(v.label)}</th>`;
-        });
+    colKeys.forEach(() => {
+      valueConfigs.forEach(v => {
+        theadHtml += `<th>${escapeHtml(v.label)}</th>`;
+      });
+    });
+    if (showRowTotals) {
+      valueConfigs.forEach(v => {
+        theadHtml += `<th>${escapeHtml(v.label)}</th>`;
+      });
+    }
+    theadHtml += `</tr>`;
+
+    exportMatrix.push(headerRow1, headerRow2);
+  } else {
+    // 單層表頭
+    const headerRow = [rowPriField];
+    if (rowSecField) headerRow.push(rowSecField);
+
+    theadHtml += `<tr>`;
+    theadHtml += `<th class="sticky-col-1 text-left">${escapeHtml(rowPriField)}</th>`;
+    if (rowSecField) {
+      theadHtml += `<th class="text-left">${escapeHtml(rowSecField)}</th>`;
+    }
+
+    if (hasColDim) {
+      // 有欄維度但僅單一指標
+      colKeys.forEach(cKey => {
+        const label = `${cKey} (${valueConfigs[0].label})`;
+        theadHtml += `<th>${escapeHtml(label)}</th>`;
+        headerRow.push(label);
       });
       if (showRowTotals) {
-        values.forEach(v => {
-          html += `<th>${escapeHtml(v.label)}</th>`;
-        });
+        const totalLabel = `列總計 (${valueConfigs[0].label})`;
+        theadHtml += `<th>${escapeHtml(totalLabel)}</th>`;
+        headerRow.push(totalLabel);
       }
-      html += `</tr>`;
-      exportMatrix.push(headerRow2Export);
-    }
-  } else {
-    // 無欄維度展開，直接橫向列出各數值指標
-    values.forEach(v => {
-      html += `<th>${escapeHtml(v.label)}</th>`;
-      headerRow1Export.push(v.label);
-    });
-    html += `</tr>`;
-    exportMatrix.push(headerRow1Export);
-  }
-  html += "</thead><tbody>";
-
-  // --------------------------------------------------------------------------
-  // B. 建立資料列與小計列 (Body)
-  // --------------------------------------------------------------------------
-  if (primaryTree.size === 0) {
-    const totalCols = (hasSecondary ? 2 : 1) + (hasColDim ? colKeys.length * metricCount + (showRowTotals ? metricCount : 0) : metricCount);
-    html += `<tr><td colspan="${totalCols}" style="text-align:center; padding: 32px; color: var(--text-muted);">目前篩選條件下無任何符合資料</td></tr>`;
-  } else {
-    const sortedPrimaryKeys = Array.from(primaryTree.keys()).sort();
-
-    sortedPrimaryKeys.forEach(pKey => {
-      const pNode = primaryTree.get(pKey);
-      const sortedSecKeys = Array.from(pNode.secondaryMap.keys()).sort();
-
-      sortedSecKeys.forEach((sKey, sIdx) => {
-        const sNode = pNode.secondaryMap.get(sKey);
-        const rowExport = [];
-        html += `<tr class="data-row">`;
-
-        // 主階層儲存格 (僅在該主階層第一列顯示名稱，視覺更清爽)
-        const displayPKey = (!hasSecondary || sIdx === 0) ? pKey : "";
-        html += `<td class="sticky-col-1 row-primary-cell text-left">${escapeHtml(displayPKey)}</td>`;
-        rowExport.push(pKey); // 匯出 Excel 時每列保留完整名稱方便篩選
-
-        if (hasSecondary) {
-          html += `<td class="row-secondary-cell text-left">${escapeHtml(sKey)}</td>`;
-          rowExport.push(sKey);
-        }
-
-        // 各欄維度數值
-        colKeys.forEach(cKey => {
-          const bucket = sNode.cols.get(cKey);
-          values.forEach((vCfg, mIdx) => {
-            const val = getBucketValue(bucket, mIdx);
-            html += `<td class="text-right">${formatNumber(val, vCfg.decimals)}</td>`;
-            rowExport.push(val);
-          });
-        });
-
-        // 列總計 (僅在有欄維度展開時需要獨立的右側列總計)
-        if (hasColDim && showRowTotals) {
-          values.forEach((vCfg, mIdx) => {
-            const val = getBucketValue(sNode.rowTotal, mIdx);
-            html += `<td class="text-right row-total-cell">${formatNumber(val, vCfg.decimals)}</td>`;
-            rowExport.push(val);
-          });
-        }
-
-        html += `</tr>`;
-        exportMatrix.push(rowExport);
+    } else {
+      // 無欄維度，直接列出各指標
+      valueConfigs.forEach(v => {
+        theadHtml += `<th>${escapeHtml(v.label)}</th>`;
+        headerRow.push(v.label);
       });
-
-      // 主階層小計列 (Subtotal)
-      if (hasSecondary && showSubtotals) {
-        const subExport = [];
-        html += `<tr class="subtotal-row">`;
-        html += `<td class="sticky-col-1 text-left">${escapeHtml(pKey)} 小計</td>`;
-        html += `<td class="text-left">-</td>`;
-        subExport.push(`${pKey} 小計`, "");
-
-        colKeys.forEach(cKey => {
-          const bucket = pNode.subtotalCols.get(cKey);
-          values.forEach((vCfg, mIdx) => {
-            const val = getBucketValue(bucket, mIdx);
-            html += `<td class="text-right">${formatNumber(val, vCfg.decimals)}</td>`;
-            subExport.push(val);
-          });
-        });
-
-        if (hasColDim && showRowTotals) {
-          values.forEach((vCfg, mIdx) => {
-            const val = getBucketValue(pNode.subtotalRowTotal, mIdx);
-            html += `<td class="text-right row-total-cell">${formatNumber(val, vCfg.decimals)}</td>`;
-            subExport.push(val);
-          });
-        }
-
-        html += `</tr>`;
-        exportMatrix.push(subExport);
-      }
-    });
+    }
+    theadHtml += `</tr>`;
+    exportMatrix.push(headerRow);
   }
-  html += "</tbody>";
+  theadHtml += "</thead>";
 
-  // --------------------------------------------------------------------------
-  // C. 建立最下方欄總計列 (Grand Total / Column Total)
-  // --------------------------------------------------------------------------
-  if (showColTotals && primaryTree.size > 0) {
-    const totalExport = [];
-    html += `<tfoot><tr class="grand-total-row">`;
-    html += `<td class="sticky-col-1 text-left">總計</td>`;
-    totalExport.push("總計");
+  // --- 2. 建立資料列與小計列 (tbody) ---
+  let tbodyHtml = "<tbody>";
+  rows.forEach(row => {
+    const isSubtotal = row.type === "subtotal";
+    const trClass = isSubtotal ? "subtotal-row" : "data-row";
+    const exportRow = [];
 
-    if (hasSecondary) {
-      html += `<td class="text-left">-</td>`;
-      totalExport.push("");
+    tbodyHtml += `<tr class="${trClass}">`;
+
+    // 主階層欄位
+    const displayPrimary = (isSubtotal || !rowSecField || row.isFirstInGroup) ? row.primaryLabel : "";
+    tbodyHtml += `<td class="sticky-col-1 text-left row-primary-cell">${escapeHtml(displayPrimary)}</td>`;
+    exportRow.push(isSubtotal ? row.primaryLabel : row.primaryLabel);
+
+    // 次階層欄位
+    if (rowSecField) {
+      tbodyHtml += `<td class="text-left ${isSubtotal ? "" : "row-secondary-cell"}">${escapeHtml(row.secondaryLabel)}</td>`;
+      exportRow.push(row.secondaryLabel);
+    }
+
+    // 各欄維度數值
+    colKeys.forEach(cKey => {
+      const metricVals = row.byCol[cKey] || [];
+      valueConfigs.forEach((vCfg, mIdx) => {
+        const val = metricVals[mIdx] ?? 0;
+        tbodyHtml += `<td class="text-right">${formatNumber(val, vCfg.decimals)}</td>`;
+        exportRow.push(Number(val.toFixed(vCfg.decimals)));
+      });
+    });
+
+    // 右側列總計
+    if (showRowTotals) {
+      valueConfigs.forEach((vCfg, mIdx) => {
+        const val = row.rowTotal[mIdx] ?? 0;
+        tbodyHtml += `<td class="text-right row-total-cell">${formatNumber(val, vCfg.decimals)}</td>`;
+        exportRow.push(Number(val.toFixed(vCfg.decimals)));
+      });
+    }
+
+    tbodyHtml += `</tr>`;
+    exportMatrix.push(exportRow);
+  });
+  tbodyHtml += "</tbody>";
+
+  // --- 3. 建立最下方全體總計列 (tfoot) ---
+  let tfootHtml = "";
+  if (grandTotal) {
+    const exportTotalRow = ["總計"];
+    tfootHtml += `<tfoot><tr class="grand-total-row">`;
+    tfootHtml += `<td class="sticky-col-1 text-left">總計</td>`;
+    if (rowSecField) {
+      tfootHtml += `<td class="text-left"></td>`;
+      exportTotalRow.push("");
     }
 
     colKeys.forEach(cKey => {
-      const bucket = grandColTotals.get(cKey);
-      values.forEach((vCfg, mIdx) => {
-        const val = getBucketValue(bucket, mIdx);
-        html += `<td class="text-right">${formatNumber(val, vCfg.decimals)}</td>`;
-        totalExport.push(val);
+      const metricVals = grandTotal.byCol[cKey] || [];
+      valueConfigs.forEach((vCfg, mIdx) => {
+        const val = metricVals[mIdx] ?? 0;
+        tfootHtml += `<td class="text-right">${formatNumber(val, vCfg.decimals)}</td>`;
+        exportTotalRow.push(Number(val.toFixed(vCfg.decimals)));
       });
     });
 
-    if (hasColDim && showRowTotals) {
-      values.forEach((vCfg, mIdx) => {
-        const val = getBucketValue(grandOverallTotal, mIdx);
-        html += `<td class="text-right row-total-cell">${formatNumber(val, vCfg.decimals)}</td>`;
-        totalExport.push(val);
+    if (showRowTotals) {
+      valueConfigs.forEach((vCfg, mIdx) => {
+        const val = grandTotal.rowTotal[mIdx] ?? 0;
+        tfootHtml += `<td class="text-right row-total-cell">${formatNumber(val, vCfg.decimals)}</td>`;
+        exportTotalRow.push(Number(val.toFixed(vCfg.decimals)));
       });
     }
 
-    html += `</tr></tfoot>`;
-    exportMatrix.push(totalExport);
+    tfootHtml += `</tr></tfoot>`;
+    exportMatrix.push(exportTotalRow);
   }
 
-  table.innerHTML = html;
+  tableEl.innerHTML = theadHtml + tbodyHtml + tfootHtml;
   AppState.lastPivotMatrix = exportMatrix;
 }
 
 
 /**
  * ============================================================================
- * 【匯出樞紐分析結果為 Excel (.xlsx)】
+ * 【匯出樞紐分析結果為 Excel (.xlsx)】 - 使用 ExcelJS
  * ============================================================================
  */
-function exportPivotToExcel() {
-  if (!AppState.isXlsxLoaded) {
-    showSystemMessage("無法匯出 Excel", "未偵測到 xlsx.full.min.js 函式庫，請先將該檔案放入同層資料夾。", true);
+async function exportPivotToExcel() {
+  if (!AppState.isExcelJsLoaded) {
+    showSystemMessage("無法匯出 Excel", "未偵測到 exceljs.min.js 函式庫，請先將該檔案放入同層資料夾。", true);
     return;
   }
   if (!AppState.lastPivotMatrix || AppState.lastPivotMatrix.length === 0) {
@@ -1604,28 +1656,89 @@ function exportPivotToExcel() {
   }
 
   try {
-    const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.aoa_to_sheet(AppState.lastPivotMatrix);
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "自動化月結樞紐分析報表系統";
+    workbook.created = new Date();
+
+    const worksheet = workbook.addWorksheet("樞紐分析報表", {
+      views: [{ state: "frozen", ySplit: PIVOT_CONFIG.colDimension && PIVOT_CONFIG.values.length > 1 ? 2 : 1 }]
+    });
+
+    const headerRowCount = (PIVOT_CONFIG.colDimension && PIVOT_CONFIG.values.length > 1) ? 2 : 1;
+
+    // 寫入資料列並套用商業報表樣式
+    AppState.lastPivotMatrix.forEach((rowData, rIdx) => {
+      const excelRow = worksheet.addRow(rowData);
+      const isHeader = rIdx < headerRowCount;
+      const firstCellText = String(rowData[0] ?? "");
+      const isSubtotal = !isHeader && firstCellText.endsWith(" 小計");
+      const isGrandTotal = !isHeader && firstCellText === "總計";
+
+      excelRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        // 邊框設定
+        cell.border = {
+          top: { style: isGrandTotal ? "double" : "thin", color: { argb: "FFCBD5E1" } },
+          left: { style: "thin", color: { argb: "FFE2E8F0" } },
+          bottom: { style: isGrandTotal ? "double" : "thin", color: { argb: "FFCBD5E1" } },
+          right: { style: "thin", color: { argb: "FFE2E8F0" } }
+        };
+
+        if (isHeader) {
+          cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 11 };
+          cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: rIdx === 0 ? "FF1E293B" : "FF334155" }
+          };
+          cell.alignment = { vertical: "middle", horizontal: "center" };
+        } else {
+          if (typeof cell.value === "number") {
+            cell.numFmt = "#,##0";
+            cell.alignment = { vertical: "middle", horizontal: "right" };
+          } else {
+            cell.alignment = { vertical: "middle", horizontal: "left" };
+          }
+
+          if (isSubtotal) {
+            cell.font = { bold: true, color: { argb: "FF1D4ED8" } };
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF8FAFC" } };
+          } else if (isGrandTotal) {
+            cell.font = { bold: true, color: { argb: "FF0F172A" } };
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+          }
+        }
+      });
+    });
 
     // 自動設定合理欄寬，避免數字顯示為 ###
-    const colWidths = AppState.lastPivotMatrix[0].map((_, colIdx) => {
+    worksheet.columns.forEach((column, colIdx) => {
       let maxLen = 12;
       AppState.lastPivotMatrix.forEach(row => {
         const cellVal = String(row[colIdx] ?? "");
-        // 中文字元寬度算 2，英數字算 1
         const visualLen = cellVal.replace(/[^\x00-\xff]/g, "xx").length + 4;
         if (visualLen > maxLen) maxLen = visualLen;
       });
-      return { wch: Math.min(maxLen, 40) };
+      column.width = Math.min(maxLen, 40);
     });
-    ws["!cols"] = colWidths;
 
-    XLSX.utils.book_append_sheet(wb, ws, "樞紐分析報表");
+    // 產生二進位檔並觸發瀏覽器下載
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
 
     const periodTag = AppState.selectedPeriod === "ALL" ? "全期間" : AppState.selectedPeriod;
     const viewTag = AppState.activeView === "VIEW_A" ? "地區業務統計" : "產品銷售明細";
     const outputFileName = `銷售樞紐報表_${viewTag}_${periodTag}_${getTodayString()}.xlsx`;
-    XLSX.writeFile(wb, outputFileName);
+
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = outputFileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(downloadUrl);
   } catch (err) {
     console.error("匯出 Excel 失敗:", err);
     showSystemMessage("匯出失敗", "產生 Excel 檔案時發生錯誤，請稍後再試。", true);

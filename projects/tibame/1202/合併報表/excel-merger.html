@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>業務月報自動合併與彙整工具（離線版）</title>
+  <style>
+    /* ==========================================================================
+       設計系統與 CSS 變數（支援自動偵測淺色 / 深色模式）
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-color: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #0b1120;
+        --bg-card: #1e293b;
+        --bg-subtle: #0f172a;
+        --bg-hover: #334155;
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #64748b;
+        --border-color: #334155;
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --primary-light: rgba(59, 130, 246, 0.15);
+        --success: #10b981;
+        --success-bg: rgba(16, 185, 129, 0.15);
+        --warning: #f59e0b;
+        --warning-bg: rgba(245, 158, 11, 0.15);
+        --danger: #ef4444;
+        --danger-bg: rgba(239, 68, 68, 0.15);
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* 頂部標題與狀態燈號列 */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
+    }
+
+    .status-badge.offline .status-dot {
+      background-color: var(--success);
+      box-shadow: 0 0 0 3px var(--success-bg);
+    }
+
+    .status-badge.cdn .status-dot {
+      background-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .status-badge.error .status-dot {
+      background-color: var(--danger);
+      box-shadow: 0 0 0 3px var(--danger-bg);
+    }
+
+    /* 按鈕樣式 */
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background-color: var(--bg-hover);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      padding: 4px 8px;
+      font-size: 0.8125rem;
+    }
+
+    .btn-danger-ghost:hover {
+      background-color: var(--danger-bg);
+    }
+
+    /* 卡片與拖放區 */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      background-color: var(--bg-subtle);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    .dropzone-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .dropzone-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .dropzone-hint {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    /* 已載入檔案清單 */
+    .file-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      margin-bottom: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .file-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+
+    .file-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 0.8125rem;
+    }
+
+    .file-meta {
+      overflow: hidden;
+    }
+
+    .file-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-stats {
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    /* KPI 卡片網格 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .kpi-card.highlight-warn .kpi-value {
+      color: var(--warning);
+    }
+
+    /* 雙欄彙整網格 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* 表格樣式 */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    th {
+      background-color: var(--bg-subtle);
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 佔比進度條 */
+    .bar-cell {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .bar-track {
+      width: 64px;
+      height: 6px;
+      background-color: var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 999px;
+    }
+
+    /* 篩選工具列 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    select, input[type="text"] {
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.8125rem;
+      font-family: inherit;
+    }
+
+    select:focus, input[type="text"]:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    /* 資料異常稽核折疊區 */
+    details.audit-panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    details.audit-panel summary {
+      padding: 16px 20px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.audit-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .audit-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .audit-badge.clean {
+      background-color: var(--success-bg);
+      color: var(--success);
+    }
+
+    .audit-badge.has-issues {
+      background-color: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .audit-body {
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .warning-list {
+      margin-top: 12px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background-color: var(--warning-bg);
+      color: var(--warning);
+      border-radius: var(--radius-md);
+      font-size: 0.8125rem;
+    }
+
+    .warning-list ul {
+      margin-left: 18px;
+      margin-top: 4px;
+    }
+
+    /* 提示訊息 Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: var(--text-primary);
+      color: var(--bg-card);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tag-source {
+      display: inline-block;
+      padding: 2px 8px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部標題與引擎狀態燈號 -->
+    <header>
+      <div class="title-group">
+        <h1>📊 業務月報自動合併與彙整工具</h1>
+        <p>純瀏覽器本機運算・自動表頭對齊・跨檔訂單去重稽核</p>
+      </div>
+      <div class="header-actions">
+        <div id="engineStatus" class="status-badge">
+          <span class="status-dot"></span>
+          <span id="engineStatusText">解析引擎載入中...</span>
+        </div>
+        <button id="btnExport" class="btn-primary" disabled>
+          📥 匯出彙整報表 (.xlsx)
+        </button>
+      </div>
+    </header>
+
+    <!-- 檔案上傳拖放區 -->
+    <section class="card">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="點擊或拖放 Excel 檔案">
+        <div class="dropzone-icon">📂</div>
+        <div class="dropzone-title">將多份業務月報 (.xlsx / .xls) 拖曳至此，或點擊選取檔案</div>
+        <div class="dropzone-hint">支援一次選取多份檔案；所有資料僅在您的電腦記憶體中處理，絕不上傳雲端</div>
+        <input type="file" id="fileInput" accept=".xlsx,.xls" multiple class="hidden" />
+      </div>
+
+      <div id="fileListSection" class="hidden">
+        <div class="file-list-header">
+          <span id="fileCountLabel">已載入 0 份檔案</span>
+          <button id="btnClearAll" class="btn-danger-ghost">🗑️ 全部清空</button>
+        </div>
+        <div id="fileChips" class="file-chips"></div>
+      </div>
+    </section>
+
+    <!-- 主視覺化儀表板（有資料時顯示） -->
+    <main id="dashboard" class="hidden">
+      <!-- 1. KPI 總覽卡片 -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">總未稅銷售額</div>
+          <div id="kpiTotalAmount" class="kpi-value">$0</div>
+          <div class="kpi-sub">已排除重複訂單金額</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">有效訂單總筆數</div>
+          <div id="kpiValidCount" class="kpi-value">0 筆</div>
+          <div id="kpiRawCountSub" class="kpi-sub">原始讀取 0 筆</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">平均客單價（未稅）</div>
+          <div id="kpiAvgAmount" class="kpi-value">$0</div>
+          <div class="kpi-sub">總銷售額 ÷ 有效筆數</div>
+        </div>
+        <div id="kpiDupCard" class="kpi-card">
+          <div class="kpi-label">自動剔除重複筆數</div>
+          <div id="kpiDupCount" class="kpi-value">0 筆</div>
+          <div id="kpiDupAmountSub" class="kpi-sub">攔截重複金額 $0</div>
+        </div>
+      </section>
+
+      <!-- 2. 資料異常稽核區（折疊面板） -->
+      <details id="auditPanel" class="audit-panel">
+        <summary>
+          <span>🛡️ 資料異常與重複去重稽核紀錄</span>
+          <span id="auditSummaryBadge" class="audit-badge clean">無異常</span>
+        </summary>
+        <div class="audit-body">
+          <div id="schemaWarningsBox" class="warning-list hidden">
+            <strong>⚠️ 欄位與工作表讀取提醒：</strong>
+            <ul id="schemaWarningsList"></ul>
+          </div>
+
+          <div id="dupEmptyMsg" style="margin-top: 12px; font-size: 0.875rem; color: var(--text-secondary);">
+            本次合併未發現跨檔或檔內重複的訂單編號。
+          </div>
+
+          <div id="dupTableWrapper" class="table-wrapper hidden" style="margin-top: 12px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>重複訂單編號</th>
+                  <th>業務區域</th>
+                  <th>產品類別</th>
+                  <th>成交日期</th>
+                  <th class="num">未稅金額</th>
+                  <th>保留來源（首次出現）</th>
+                  <th>已剔除來源（重複）</th>
+                </tr>
+              </thead>
+              <tbody id="dupTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- 3. 多維度交叉彙整（表 A：區域 / 表 B：產品類別） -->
+      <section class="summary-grid">
+        <div class="card" style="margin-bottom: 0;">
+          <div class="section-title">
+            <span>📍 表 A：各業務區域銷售彙整</span>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>業務區域</th>
+                  <th class="num">訂單筆數</th>
+                  <th class="num">未稅銷售額</th>
+                  <th class="num">業績佔比</th>
+                </tr>
+              </thead>
+              <tbody id="regionSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <div class="section-title">
+            <span>📦 表 B：各產品類別銷售彙整</span>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>產品類別</th>
+                  <th class="num">訂單筆數</th>
+                  <th class="num">未稅銷售額</th>
+                  <th class="num">業績佔比</th>
+                </tr>
+              </thead>
+              <tbody id="categorySummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 表 C：清洗後完整合併明細表 -->
+      <section class="card">
+        <div class="section-title">
+          <span>📋 表 C：清洗後完整合併明細（<span id="filteredCountLabel">0</span> 筆）</span>
+          <div class="filter-bar">
+            <select id="filterRegion" aria-label="篩選業務區域">
+              <option value="">全部區域</option>
+            </select>
+            <select id="filterCategory" aria-label="篩選產品類別">
+              <option value="">全部類別</option>
+            </select>
+            <input type="text" id="filterSearch" placeholder="搜尋訂單編號 / 來源檔名..." />
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>訂單編號</th>
+                <th>成交日期</th>
+                <th>業務區域</th>
+                <th>產品類別</th>
+                <th class="num">未稅銷售額</th>
+                <th>資料來源檔案</th>
+              </tr>
+            </thead>
+            <tbody id="detailTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 設計考量 1：SheetJS 離線容錯動態載入器
+     * 優先尋找同目錄下的 `./xlsx.full.min.js`，確保在無網際網路的內網環境也能正常運作；
+     * 若本機不存在該檔案，則自動退回（Fallback）載入公共 CDN 並更新右上角狀態燈號。
+     * ============================================================================
+     */
+    (function loadSheetJSEngine() {
+      const statusBadge = document.getElementById('engineStatus');
+      const statusText = document.getElementById('engineStatusText');
+      const CDN_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+
+      function setStatus(type, text) {
+        statusBadge.className = `status-badge ${type}`;
+        statusText.textContent = text;
+      }
+
+      function injectScript(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = src;
+          script.onload = () => resolve(true);
+          script.onerror = () => reject(new Error(`Failed to load ${src}`));
+          document.head.appendChild(script);
+        });
+      }
+
+      // 步驟 1：先嘗試本機同目錄檔案
+      injectScript('./xlsx.full.min.js')
+        .then(() => {
+          if (typeof XLSX !== 'undefined') {
+            setStatus('offline', '純離線模式（本機引擎已就緒）');
+          } else {
+            throw new Error('XLSX object missing');
+          }
+        })
+        .catch(() => {
+          // 步驟 2：本機載入失敗，退回 CDN
+          injectScript(CDN_URL)
+            .then(() => {
+              if (typeof XLSX !== 'undefined') {
+                setStatus('cdn', 'CDN 載入模式（雲端引擎已就緒）');
+              } else {
+                setStatus('error', '解析引擎異常，請檢查網路或本機檔案');
+              }
+            })
+            .catch(() => {
+              setStatus('error', '離線且缺少 xlsx.full.min.js');
+            });
+        });
+    })();
+
+    /**
+     * ============================================================================
+     * 設計考量 2：核心狀態管理與表頭同義詞字典（Schema Mapping）
+     * 不依賴欄位所在順序（Column Index），而是透過正規化後的表頭文字進行匹配，
+     * 徹底解決「北/中/南區欄位順序錯位」及「金額欄位命名不一致」問題。
+     * ============================================================================
+     */
+    const HEADER_SYNONYMS = {
+      region: ['業務區域', '區域', '地區', '銷售區域'],
+      order_id: ['訂單編號', '單號', '訂單號碼', '訂單ID'],
+      category: ['產品類別', '類別', '品類', '產品分類', '商品類別'],
+      date: ['成交日期', '日期', '訂單日期', '交易日期'],
+      amount: ['銷售金額（未稅）', '銷售金額(未稅)', '未稅銷售額（元）', '未稅銷售額(元)', '銷售金額', '未稅銷售額', '未稅金額']
+    };
+
+    const appState = {
+      // 儲存每份上傳檔案的原始解析紀錄：[{ id, fileName, rawRows, warnings }]
+      uploadedFiles: [],
+      // 經過合併與去重後的狀態
+      validRecords: [],
+      duplicateRecords: [],
+      allWarnings: [],
+      regionSummary: [],
+      categorySummary: []
+    };
+
+    // DOM 元素參照
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const fileListSection = document.getElementById('fileListSection');
+    const fileCountLabel = document.getElementById('fileCountLabel');
+    const fileChips = document.getElementById('fileChips');
+    const btnClearAll = document.getElementById('btnClearAll');
+    const btnExport = document.getElementById('btnExport');
+    const dashboard = document.getElementById('dashboard');
+
+    const filterRegion = document.getElementById('filterRegion');
+    const filterCategory = document.getElementById('filterCategory');
+    const filterSearch = document.getElementById('filterSearch');
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function formatCurrency(num) {
+      return '$' + Math.round(num).toLocaleString('zh-TW');
+    }
+
+    /**
+     * ============================================================================
+     * 設計考量 3：日期與數值清洗正規化
+     * Excel 內部常將日期儲存為自 1900-01-01 起算的序列整數（例如 46330），
+     * 此函式同時相容 Excel 數字序號、Date 物件與各種分隔符號字串，統一輸出 YYYY-MM-DD。
+     * ============================================================================
+     */
+    function normalizeExcelDate(val) {
+      if (val === null || val === undefined || val === '') return '';
+
+      // 1. Excel 數字日期序號
+      if (typeof val === 'number' && val > 20000 && val < 90000) {
+        const parsed = XLSX.SSF.parse_date_code(val);
+        if (parsed && parsed.y && parsed.m && parsed.d) {
+          const y = String(parsed.y).padStart(4, '0');
+          const m = String(parsed.m).padStart(2, '0');
+          const d = String(parsed.d).padStart(2, '0');
+          return `${y}-${m}-${d}`;
+        }
+      }
+
+      // 2. JS Date 物件
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        const y = val.getFullYear();
+        const m = String(val.getMonth() + 1).padStart(2, '0');
+        const d = String(val.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      // 3. 字串格式（相容 2026/11/4、2026-11-04 等）
+      const str = String(val).trim().split(' ')[0];
+      const match = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+      if (match) {
+        return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+      }
+      return str;
+    }
+
+    function normalizeAmount(val) {
+      if (typeof val === 'number') return isNaN(val) ? 0 : val;
+      if (!val) return 0;
+      const cleaned = String(val).replace(/[,$\s元NT]/gi, '');
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    /**
+     * 將單一工作表的表頭陣列映射為標準欄位索引 { region: idx, order_id: idx, ... }
+     */
+    function mapHeaders(headerRow, fileName, warnings) {
+      const colIndexMap = {};
+      const normalizedHeaders = headerRow.map(h => String(h ?? '').trim());
+
+      for (const [stdKey, synonyms] of Object.entries(HEADER_SYNONYMS)) {
+        const foundIdx = normalizedHeaders.findIndex(h => synonyms.includes(h));
+        if (foundIdx !== -1) {
+          colIndexMap[stdKey] = foundIdx;
+        }
+      }
+
+      // 檢查必要欄位是否缺失
+      const requiredLabels = {
+        order_id: '訂單編號',
+        region: '業務區域',
+        category: '產品類別',
+        date: '成交日期',
+        amount: '未稅金額'
+      };
+
+      for (const [key, label] of Object.entries(requiredLabels)) {
+        if (colIndexMap[key] === undefined) {
+          warnings.push(`檔案「${fileName}」缺少可辨識的【${label}】欄位（現有表頭：${normalizedHeaders.filter(Boolean).join(', ')}）`);
+        }
+      }
+
+      return colIndexMap;
+    }
+
+    /**
+     * 讀取並解析單一 Excel 檔案
+     */
+    async function parseExcelFile(file) {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: 'array', cellDates: false });
+      const warnings = [];
+
+      // 規則 1：優先讀取「銷售明細」，不存在則讀取第一個工作表
+      let targetSheetName = '銷售明細';
+      if (!workbook.SheetNames.includes(targetSheetName)) {
+        targetSheetName = workbook.SheetNames[0];
+        warnings.push(`檔案「${file.name}」無「銷售明細」工作表，已自動改讀第一個工作表「${targetSheetName}」`);
+      }
+
+      const worksheet = workbook.Sheets[targetSheetName];
+      // 使用 header: 1 取得二維陣列，方便自行處理空列與表頭空白
+      const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+      // 過濾全空列
+      const nonEmptyRows = matrix.filter(row =>
+        Array.isArray(row) && row.some(cell => String(cell ?? '').trim() !== '')
+      );
+
+      if (nonEmptyRows.length < 2) {
+        warnings.push(`檔案「${file.name}」的工作表「${targetSheetName}」沒有有效資料列`);
+        return { fileName: file.name, rawRows: [], warnings };
+      }
+
+      const headerRow = nonEmptyRows[0];
+      const colMap = mapHeaders(headerRow, file.name, warnings);
+      const rawRows = [];
+
+      for (let i = 1; i < nonEmptyRows.length; i++) {
+        const row = nonEmptyRows[i];
+        const rawOrderId = colMap.order_id !== undefined ? String(row[colMap.order_id] ?? '').trim() : '';
+        const rawRegion = colMap.region !== undefined ? String(row[colMap.region] ?? '').trim() : '未分類';
+        const rawCategory = colMap.category !== undefined ? String(row[colMap.category] ?? '').trim() : '未分類';
+        const rawDate = colMap.date !== undefined ? normalizeExcelDate(row[colMap.date]) : '';
+        const rawAmount = colMap.amount !== undefined ? normalizeAmount(row[colMap.amount]) : 0;
+
+        // 若該列連訂單編號與金額都沒有，視為表尾備註或無效空列略過
+        if (!rawOrderId && rawAmount === 0) continue;
+
+        rawRows.push({
+          order_id: rawOrderId || `(無單號-${file.name}-R${i + 1})`,
+          normalized_key: rawOrderId ? rawOrderId.replace(/\s+/g, '').toUpperCase() : `NOID_${file.name}_${i}`,
+          region: rawRegion || '未分類',
+          category: rawCategory || '未分類',
+          date: rawDate,
+          amount: rawAmount,
+          sourceFile: file.name
+        });
+      }
+
+      return {
+        id: `${file.name}_${file.size}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        fileName: file.name,
+        rawRows,
+        warnings
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 設計考量 4：ETL 合併、主鍵去重與多維度彙整管線
+     * 每次新增或移除檔案時重新執行，確保畫面與匯出資料永遠保持 100% 同步。
+     * ============================================================================
+     */
+    function recomputeETL() {
+      const seenOrders = new Map(); // key: normalized_key -> 保留的第一筆紀錄
+      const validRecords = [];
+      const duplicateRecords = [];
+      const allWarnings = [];
+
+      for (const fileObj of appState.uploadedFiles) {
+        allWarnings.push(...fileObj.warnings);
+
+        for (const row of fileObj.rawRows) {
+          if (seenOrders.has(row.normalized_key)) {
+            const firstRecord = seenOrders.get(row.normalized_key);
+            duplicateRecords.push({
+              ...row,
+              keptSourceFile: firstRecord.sourceFile
+            });
+          } else {
+            seenOrders.set(row.normalized_key, row);
+            validRecords.push(row);
+          }
+        }
+      }
+
+      // 依成交日期與訂單編號排序，提升報表可讀性
+      validRecords.sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return a.order_id.localeCompare(b.order_id);
+      });
+
+      appState.validRecords = validRecords;
+      appState.duplicateRecords = duplicateRecords;
+      appState.allWarnings = allWarnings;
+
+      // 彙整表 A：業務區域
+      appState.regionSummary = buildDimensionSummary(validRecords, 'region');
+      // 彙整表 B：產品類別
+      appState.categorySummary = buildDimensionSummary(validRecords, 'category');
+
+      renderUI();
+    }
+
+    function buildDimensionSummary(records, field) {
+      const totalAmount = records.reduce((sum, r) => sum + r.amount, 0);
+      const map = new Map();
+
+      for (const r of records) {
+        const key = r[field] || '未分類';
+        if (!map.has(key)) {
+          map.set(key, { name: key, count: 0, amount: 0 });
+        }
+        const item = map.get(key);
+        item.count += 1;
+        item.amount += r.amount;
+      }
+
+      return Array.from(map.values())
+        .map(item => ({
+          ...item,
+          share: totalAmount > 0 ? (item.amount / totalAmount) * 100 : 0
+        }))
+        .sort((a, b) => b.amount - a.amount);
+    }
+
+    /**
+     * ============================================================================
+     * 畫面渲染邏輯
+     * ============================================================================
+     */
+    function renderUI() {
+      const hasFiles = appState.uploadedFiles.length > 0;
+      fileListSection.classList.toggle('hidden', !hasFiles);
+      dashboard.classList.toggle('hidden', !hasFiles);
+      btnExport.disabled = appState.validRecords.length === 0;
+
+      // 1. 渲染已上傳檔案卡片
+      fileCountLabel.textContent = `已載入 ${appState.uploadedFiles.length} 份檔案`;
+      fileChips.innerHTML = appState.uploadedFiles.map(f => `
+        <div class="file-chip">
+          <div class="file-meta">
+            <div class="file-name" title="${escapeHtml(f.fileName)}">📄 ${escapeHtml(f.fileName)}</div>
+            <div class="file-stats">讀取 ${f.rawRows.length} 筆明細${f.warnings.length ? `・⚠️ ${f.warnings.length} 項提醒` : ''}</div>
+          </div>
+          <button class="btn-danger-ghost" onclick="removeFile('${f.id}')" title="移除此檔案">✕</button>
+        </div>
+      `).join('');
+
+      if (!hasFiles) return;
+
+      // 2. 渲染 KPI
+      const totalAmount = appState.validRecords.reduce((s, r) => s + r.amount, 0);
+      const validCount = appState.validRecords.length;
+      const dupCount = appState.duplicateRecords.length;
+      const dupAmount = appState.duplicateRecords.reduce((s, r) => s + r.amount, 0);
+      const avgAmount = validCount > 0 ? totalAmount / validCount : 0;
+
+      document.getElementById('kpiTotalAmount').textContent = formatCurrency(totalAmount);
+      document.getElementById('kpiValidCount').textContent = `${validCount.toLocaleString()} 筆`;
+      document.getElementById('kpiRawCountSub').textContent = `原始讀取 ${(validCount + dupCount).toLocaleString()} 筆`;
+      document.getElementById('kpiAvgAmount').textContent = formatCurrency(avgAmount);
+      document.getElementById('kpiDupCount').textContent = `${dupCount.toLocaleString()} 筆`;
+      document.getElementById('kpiDupAmountSub').textContent = `攔截重複金額 ${formatCurrency(dupAmount)}`;
+
+      const kpiDupCard = document.getElementById('kpiDupCard');
+      kpiDupCard.classList.toggle('highlight-warn', dupCount > 0);
+
+      // 3. 渲染異常稽核區
+      renderAuditSection();
+
+      // 4. 渲染表 A（區域）與表 B（產品類別）
+      renderSummaryTable('regionSummaryBody', appState.regionSummary, validCount, totalAmount);
+      renderSummaryTable('categorySummaryBody', appState.categorySummary, validCount, totalAmount);
+
+      // 5. 更新明細篩選下拉選單並渲染表 C
+      syncFilterDropdowns();
+      renderDetailTable();
+    }
+
+    function renderAuditSection() {
+      const totalIssues = appState.duplicateRecords.length + appState.allWarnings.length;
+      const badge = document.getElementById('auditSummaryBadge');
+      const panel = document.getElementById('auditPanel');
+
+      if (totalIssues > 0) {
+        badge.className = 'audit-badge has-issues';
+        badge.textContent = `發現 ${appState.duplicateRecords.length} 筆重複 / ${appState.allWarnings.length} 項提醒`;
+        panel.open = true; // 有異常時自動展開提醒使用者
+      } else {
+        badge.className = 'audit-badge clean';
+        badge.textContent = '稽核通過・無異常';
+      }
+
+      // 欄位警告
+      const warnBox = document.getElementById('schemaWarningsBox');
+      const warnList = document.getElementById('schemaWarningsList');
+      if (appState.allWarnings.length > 0) {
+        warnBox.classList.remove('hidden');
+        warnList.innerHTML = appState.allWarnings.map(w => `<li>${escapeHtml(w)}</li>`).join('');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      // 重複單號明細
+      const dupEmptyMsg = document.getElementById('dupEmptyMsg');
+      const dupTableWrapper = document.getElementById('dupTableWrapper');
+      const dupTableBody = document.getElementById('dupTableBody');
+
+      if (appState.duplicateRecords.length === 0) {
+        dupEmptyMsg.classList.remove('hidden');
+        dupTableWrapper.classList.add('hidden');
+      } else {
+        dupEmptyMsg.classList.add('hidden');
+        dupTableWrapper.classList.remove('hidden');
+        dupTableBody.innerHTML = appState.duplicateRecords.map(d => `
+          <tr>
+            <td><strong>${escapeHtml(d.order_id)}</strong></td>
+            <td>${escapeHtml(d.region)}</td>
+            <td>${escapeHtml(d.category)}</td>
+            <td>${escapeHtml(d.date)}</td>
+            <td class="num">${formatCurrency(d.amount)}</td>
+            <td><span class="tag-source">✅ ${escapeHtml(d.keptSourceFile)}</span></td>
+            <td><span class="tag-source" style="color: var(--danger);">🗑️ ${escapeHtml(d.sourceFile)}</span></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderSummaryTable(tbodyId, rows, totalCount, totalAmount) {
+      const tbody = document.getElementById(tbodyId);
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">尚無資料</td></tr>`;
+        return;
+      }
+
+      const bodyHtml = rows.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.name)}</strong></td>
+          <td class="num">${r.count.toLocaleString()}</td>
+          <td class="num">${formatCurrency(r.amount)}</td>
+          <td class="num">
+            <div class="bar-cell">
+              <span>${r.share.toFixed(1)}%</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, r.share)}%"></div></div>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      const footerHtml = `
+        <tr style="background-color: var(--bg-subtle); font-weight: 700;">
+          <td>總計</td>
+          <td class="num">${totalCount.toLocaleString()}</td>
+          <td class="num">${formatCurrency(totalAmount)}</td>
+          <td class="num">100.0%</td>
+        </tr>
+      `;
+
+      tbody.innerHTML = bodyHtml + footerHtml;
+    }
+
+    function syncFilterDropdowns() {
+      const currentRegion = filterRegion.value;
+      const currentCategory = filterCategory.value;
+
+      const regions = [...new Set(appState.validRecords.map(r => r.region))].sort();
+      const categories = [...new Set(appState.validRecords.map(r => r.category))].sort();
+
+      filterRegion.innerHTML = '<option value="">全部區域</option>' +
+        regions.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+      filterCategory.innerHTML = '<option value="">全部類別</option>' +
+        categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      if (regions.includes(currentRegion)) filterRegion.value = currentRegion;
+      if (categories.includes(currentCategory)) filterCategory.value = currentCategory;
+    }
+
+    function renderDetailTable() {
+      const regionVal = filterRegion.value;
+      const categoryVal = filterCategory.value;
+      const keyword = filterSearch.value.trim().toLowerCase();
+
+      const filtered = appState.validRecords.filter(r => {
+        if (regionVal && r.region !== regionVal) return false;
+        if (categoryVal && r.category !== categoryVal) return false;
+        if (keyword) {
+          const hay = `${r.order_id} ${r.sourceFile} ${r.region} ${r.category} ${r.date}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filteredCountLabel').textContent = filtered.length.toLocaleString();
+      const tbody = document.getElementById('detailTableBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">沒有符合篩選條件的明細資料</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.order_id)}</strong></td>
+          <td>${escapeHtml(r.date)}</td>
+          <td>${escapeHtml(r.region)}</td>
+          <td>${escapeHtml(r.category)}</td>
+          <td class="num">${formatCurrency(r.amount)}</td>
+          <td><span class="tag-source">${escapeHtml(r.sourceFile)}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * ============================================================================
+     * 檔案上傳與交互事件處理
+     * ============================================================================
+     */
+    async function handleFiles(fileList) {
+      if (typeof XLSX === 'undefined') {
+        showToast('❌ Excel 解析引擎尚未載入完成，請稍候再試');
+        return;
+      }
+
+      const files = Array.from(fileList).filter(f => /\.(xlsx|xls)$/i.test(f.name));
+      if (files.length === 0) {
+        showToast('⚠️ 請選取 .xlsx 或 .xls 格式的 Excel 檔案');
+        return;
+      }
+
+      let addedCount = 0;
+      for (const file of files) {
+        try {
+          const parsed = await parseExcelFile(file);
+          appState.uploadedFiles.push(parsed);
+          addedCount++;
+        } catch (err) {
+          console.error(err);
+          showToast(`❌ 讀取「${file.name}」失敗：${err.message}`);
+        }
+      }
+
+      if (addedCount > 0) {
+        recomputeETL();
+        showToast(`✅ 成功匯入 ${addedCount} 份報表並完成彙整`);
+      }
+    }
+
+    window.removeFile = function(fileId) {
+      appState.uploadedFiles = appState.uploadedFiles.filter(f => f.id !== fileId);
+      recomputeETL();
+      showToast('已移除檔案並重新計算彙整結果');
+    };
+
+    btnClearAll.addEventListener('click', () => {
+      appState.uploadedFiles = [];
+      fileInput.value = '';
+      recomputeETL();
+      showToast('已清空所有資料');
+    });
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    dropzone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer?.files?.length) {
+        handleFiles(e.dataTransfer.files);
+      }
+    });
+
+    fileInput.addEventListener('change', e => {
+      if (e.target.files?.length) {
+        handleFiles(e.target.files);
+        fileInput.value = '';
+      }
+    });
+
+    filterRegion.addEventListener('change', renderDetailTable);
+    filterCategory.addEventListener('change', renderDetailTable);
+    filterSearch.addEventListener('input', renderDetailTable);
+
+    /**
+     * ============================================================================
+     * 設計考量 5：多工作表 Excel 匯出功能
+     * 產出包含「總表彙整」、「合併明細」、「重複剔除紀錄」三個頁籤的標準 .xlsx 檔。
+     * ============================================================================
+     */
+    btnExport.addEventListener('click', () => {
+      if (typeof XLSX === 'undefined' || appState.validRecords.length === 0) return;
+
+      try {
+        const wb = XLSX.utils.book_new();
+        const totalAmount = appState.validRecords.reduce((s, r) => s + r.amount, 0);
+        const validCount = appState.validRecords.length;
+        const dupCount = appState.duplicateRecords.length;
+
+        // Sheet 1：總表彙整（包含 KPI、區域統計、類別統計）
+        const summarySheetData = [
+          ['業務月報自動彙整總表'],
+          ['匯出時間', new Date().toLocaleString('zh-TW')],
+          ['總未稅銷售額', totalAmount],
+          ['有效訂單總筆數', validCount],
+          ['平均客單價（未稅）', validCount > 0 ? Math.round(totalAmount / validCount) : 0],
+          ['自動剔除重複筆數', dupCount],
+          [],
+          ['【表 A：各業務區域銷售彙整】'],
+          ['業務區域', '訂單筆數', '未稅銷售額', '業績佔比 (%)'],
+          ...appState.regionSummary.map(r => [r.name, r.count, r.amount, Number(r.share.toFixed(2))]),
+          ['總計', validCount, totalAmount, 100],
+          [],
+          ['【表 B：各產品類別銷售彙整】'],
+          ['產品類別', '訂單筆數', '未稅銷售額', '業績佔比 (%)'],
+          ...appState.categorySummary.map(c => [c.name, c.count, c.amount, Number(c.share.toFixed(2))]),
+          ['總計', validCount, totalAmount, 100]
+        ];
+        const wsSummary = XLSX.utils.aoa_to_sheet(summarySheetData);
+        wsSummary['!cols'] = [{ wch: 24 }, { wch: 16 }, { wch: 18 }, { wch: 16 }];
+        XLSX.utils.book_append_sheet(wb, wsSummary, '總表彙整');
+
+        // Sheet 2：合併明細
+        const detailSheetData = [
+          ['訂單編號', '成交日期', '業務區域', '產品類別', '未稅銷售額', '資料來源檔案'],
+          ...appState.validRecords.map(r => [
+            r.order_id,
+            r.date,
+            r.region,
+            r.category,
+            r.amount,
+            r.sourceFile
+          ])
+        ];
+        const wsDetail = XLSX.utils.aoa_to_sheet(detailSheetData);
+        wsDetail['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 16 }, { wch: 30 }];
+        XLSX.utils.book_append_sheet(wb, wsDetail, '合併明細');
+
+        // Sheet 3：重複剔除紀錄
+        const dupSheetData = appState.duplicateRecords.length > 0
+          ? [
+              ['重複訂單編號', '成交日期', '業務區域', '產品類別', '未稅銷售額', '保留來源（首次出現）', '已剔除來源（重複）'],
+              ...appState.duplicateRecords.map(d => [
+                d.order_id,
+                d.date,
+                d.region,
+                d.category,
+                d.amount,
+                d.keptSourceFile,
+                d.sourceFile
+              ])
+            ]
+          : [['狀態說明'], ['本次合併無任何重複訂單編號紀錄']];
+        const wsDup = XLSX.utils.aoa_to_sheet(dupSheetData);
+        wsDup['!cols'] = [{ wch: 16 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 16 }, { wch: 28 }, { wch: 28 }];
+        XLSX.utils.book_append_sheet(wb, wsDup, '重複剔除紀錄');
+
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `業務月報彙整結果_${dateStamp}.xlsx`);
+        showToast('📥 已成功匯出彙整報表！');
+      } catch (err) {
+        console.error(err);
+        showToast(`❌ 匯出失敗：${err.message}`);
+      }
+    });
+  </script>
+</body>
+</html>
