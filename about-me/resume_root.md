@@ -43,15 +43,130 @@
 
 ### 03 Professional Experience | 工作經歷、專案成果、影響力
 
-(201804 - 202609) 8 years+ XRSpace 未來市股份有限公司
+**XRSPACE｜2018.04–2026.09**
 
-Archived:
+- 4 projects from zero to online.
+- Junior engineer to Engineer Manager.
+- Confluence 526 page ( Tutorial, architecture, code review guideline, team working guideline, flowchart, discussion, meeting note...etc.).
+
+#### Engineering Manager
+
+##### (202503 - 202609) [Perxona](https://console.perxona.ai/asia/)
+
+A SaaS platform for AI-driven presentation avatars on websites.
+
+Scalable AI Agent SDK and SaaS software development.
+
+**團隊與責任範圍**
+
+- As an EM leading 8 frontend/game engine engineer/TA.
+
+**產品開發與技術**
+
+- Build the adminsite and frontend SDK.
+- Adminsite: Subscription, Agent list, Storyboard list, Login/Logout, Content Management, Multiple region, Publish/Unpublish …etc.
+  - React, NextJs, Vite.
+- Frontend: 3D widget SDK
+  - Cocos Engine / WebGL.
+  - Build multiple assets data pipeline from Artist to CMS.
+  - Performance optimization. (CDN cache, asyc download assets)
+- 多國語言維護
+- Vitest, Jtest, Eslint 導入
+
+**工程流程與團隊協作**
 
 1. 主導 0 → 1 產品開發，建立引擎選型、工程開發流程及跨部門協作機制，推動產品完成首個可運作版本。
 2. 專案建置，導入 Eslint 限制, Vitest 單元測試等開發環境、降低團隊的人工失誤、減少 Code Review 負擔和 Bug 量。
 3. 整合產品、設計與工程需求，透過 Sprint 規劃及 Demo 回饋機制，推動團隊持續交付產品功能。
+4. Bug triage, feature discovery, AI Spec driven sprint tasks.
+5. FE/Cocos Engineer Hiring and Hiring guideline.
+6. Automation to Product Tracker with AppScript to align the sprint task and progress to let PO can get the product status.
 
-#### 0→1 自助式雲端內容管理與交付製程
+**2026｜Perxona Connect Kit**
+
+- 07\~08 Handle Hackathon Handbook with Perxona Connect Kit. \-\> [https\://connect.perxona.ai](https://connect.perxona.ai/)
+- [https\://github.com/XRSPACE-Inc/perxona-connect-kit](https://github.com/XRSPACE-Inc/perxona-connect-kit)
+  - 自動化 release github to aws site.
+  - Set subdomain.
+  - Perxona Widget SDK.
+
+##### (202404) [Humi](https://play.google.com/store/apps/details?id=com.xrspace.tpfive&hl=zh_HK)
+
+A 3D Avatar Social & Reel application for mobile.
+
+The Avatar’s Social Reel / AI Agent.
+
+**團隊與責任範圍**
+
+- As an EM leading 4 unity and 1 backend engineers.
+- Responsible for the avatar team of the Humi project.
+- Rotate in release manager.
+
+**系統開發與技術文件**
+
+- Avatar System Refactor.
+- Decoration Object.
+- Interaction Object system architure with multi-media (photo, video, pdf).
+- Room-base multiple network up to 100 user's avatar in room.
+- AI Agent.
+  - AI Agent Conversation Dialogues UI.
+- 多國語言導入、維護
+- Document project architure to get started for new one onboard.
+
+#### Senior Engineer｜202201
+
+##### GOXR
+
+Virtual campaign and multiple player in metaverse / AI Agent.
+
+- The meta experience in the GOXR project.
+
+**多人連線與互動**
+
+- 介紹自己做加入房間、網路連線、物件同步的系統
+- 負責 GOXR 的加入房間、多人連線與物件同步功能，使用 PUN2 實作虛擬空間中的即時互動.
+
+**多媒體與資源管理**
+
+- Real-time interactive multimedia experience.
+  - Multimedia (Image, Video, PDF sync)
+    - Image format in native Android, iOS.
+  - Multimedia’s gameObject with Addressable.
+- 記憶體優化、資源管理、物件管理 Object Pool, Addressable Download…etc.
+- on multiple media and video.
+
+**串流影音**
+
+- 導播機、WOWZA、streaming (m3u8) ffmpeg decode, encode.
+- Real-time video streaming in the virtual world by WOWZA.
+  - Video encodes and decodes to mp4, m3u8 by FFMpeg and Python.
+
+**UI 與多國語言**
+
+- UI
+  - Handle JPG, PNG, Image JIFF format UV in native ( iOS, Android )
+- Game UI: Quiz, Interaction UI, Rendering skybox…
+- 多國語言導入、維護
+
+**作品連結**
+
+- [1.GOXR\_元宇宙藝廊操作應用](https://www.youtube.com/watch?v=wcpUPs-ds7o)
+- [【GOXR】我進入元宇宙啦！體驗GOXR平台與環島冒險王闖關！結尾還有好康的抽獎！！ \#杉山参](https://www.youtube.com/watch?v=VCs-f6Q_XgE&t=4296s)
+
+#### Junior Engineer｜201804
+
+##### MANOVA
+
+VR Headset in metaverse.
+
+- Gesture and Controller.
+- Debug and Profiling
+- Unity Engine in C\#, Android Koltin.
+- Metaverse developed in XRSPACE VR headset.
+
+#### Archived
+
+##### 0→1 自助式雲端內容管理與交付製程
 
 - 主導從 0 到 1 建立美術、企劃與多媒體資源開發製程，整合雲端部署、內容管理與自動化發布機制，降低內容交付對工程團隊的依賴。
 - 於新成立的工程團隊導入 Scrum 開發流程，建立 Sprint Planning、Backlog Refinement、Sprint Demo 與 Retrospective 機制，促進團隊共識、持續改善與產品交付。
@@ -60,81 +175,6 @@ Archived:
 - 規劃素材規格標準化與前置驗證機制，以降低無效資源進入 Client 的風險及後續 Debug 成本。
 - 設計內容資源與 Client 開發的解耦方案，考量雲端熱更新、版本控管及相容性，支援跨部門獨立開發週期。
 - 針對日本、美國及歐洲市場，規劃 CDN 內容分發策略，以改善跨區域資源下載效率與玩家體驗。
-
-- 4 projects from zero to online.
-  - MANOVA \- VR Headset in metaverse.
-  - GOXR \- Virtual campaign and multiple player in metaverse / AI Agent. [1.GOXR\_元宇宙藝廊操作應用](https://www.youtube.com/watch?v=wcpUPs-ds7o)
-  - [【GOXR】我進入元宇宙啦！體驗GOXR平台與環島冒險王闖關！結尾還有好康的抽獎！！ \#杉山参](https://www.youtube.com/watch?v=VCs-f6Q_XgE&t=4296s)
-    - 介紹自己做加入房間、網路連線、物件同步的系統
-    - Multimedia (Image, Video, PDF sync)
-      - Image format in native Android, iOS.
-    - 記憶體優化、資源管理、物件管理 Object Pool, Addressable Download…etc.
-    - Game UI: Quiz, Interaction UI, Rendering skybox…
-    - 導播機、WOWZA、streaming (m3u8) ffmpeg decode, encode.
-    - 多國語言導入、維護
-  - [Humi](https://play.google.com/store/apps/details?id=com.xrspace.tpfive&hl=zh_HK)
-    - The Avatar’s Social Reel / AI Agent.
-    - 多國語言導入、維護
-    - AI Agent Conversation Dialogues UI.
-    - Avatar System Refactor.
-    - Interaction Object system architure with multi-media (photo, video, pdf).
-    - Room-base multiple network up to 100 user's avatar in room.
-    - Document project architure to get started for new one onboard.
-  - [Perxona](https://console.perxona.ai/asia/) \- Scalable AI Agent SDK and SaaS software development.
-  - 多國語言維護
-  - Vitest, Jtest, Eslint 導入
-- Junior engineer to Engineer Manager.
-- Confluence 526 page ( Tutorial, architecture, code review guideline, team working guideline, flowchart, discussion, meeting note...etc.).
-
-**Timeline:**
-
-**2026**
-
-- 07\~08 Handle Hackathon Handbook with Perxona Connect Kit. \-\> [https\://connect.perxona.ai](https://connect.perxona.ai/)
-- [https\://github.com/XRSPACE-Inc/perxona-connect-kit](https://github.com/XRSPACE-Inc/perxona-connect-kit)
-  - 自動化 release github to aws site.
-  - Set subdomain.
-  - Perxona Widget SDK.
-
-(2025 \~ Now) **Perxona**: A SaaS platform for AI-driven presentation avatars on websites.
-
-- As an EM leading 7 frontend/game engine engineer.
-- Build the adminsite and frontend SDK.
-- Bug triage, feature discovery, AI Spec driven sprint tasks.
-- Subscription, Agent list, Storyboard list, Login/Logout, Multiple region, Publish/Unpublish…etc.
-- Widget 3D
-  - Cocos Engine / WebGL in Typescript.
-  - Build multiple assets data pipeline from Artist to CMS.
-- FE/Cocos Engineer Hiring and Hiring guideline.
-- Automation to Product Tracker with AppScript to align the sprint task and progress to let PO can get the product status.
-
-(202404) **Humi**: A 3D Avatar Social & Reel application for mobile.
-
-- As an EM leading 4 unity and 1 backend engineers.
-- Responsible for the avatar team of the Humi project.
-- Rotate in release manager.
-- Decoration Object.
-- AI Agent.
-
-202201 Senior Engineer
-
-- The meta experience in the GOXR project.
-- Real-time interactive multimedia experience.
-  - Networking gameplay experience with PUN2.
-  - Multimedia’s gameObject with Addressable.
-- Real-time video streaming in the virtual world by WOWZA.
-  - Video encodes and decodes to mp4, m3u8 by FFMpeg and Python.
-  -
-- UI
-  - Handle JPG, PNG, Image JIFF format UV in native ( iOS, Android )
-- on multiple media and video.
-
-201804 Junior Engineer in MANOVA
-
-- Gesture and Controller.
-- Debug and Profiling
-- Unity Engine in C\#, Android Koltin.
-- Metaverse developed in XRSPACE VR headset.
 
 ### 04 Selected Projects
 
