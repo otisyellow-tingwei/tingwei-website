@@ -69,7 +69,7 @@ Scalable AI Agent SDK and SaaS software development.
 - Frontend: 3D widget SDK
   - Cocos Engine / WebGL.
   - Build multiple assets data pipeline from Artist to CMS.
-  - Performance optimization. (CDN cache, asyc download assets)
+  - Performance optimization. (CDN cache, asyc download assets improve 30% download speed.)
 - 多國語言維護
 - Vitest, Jtest, Eslint 導入
 
@@ -163,6 +163,8 @@ VR Headset in metaverse.
 - Debug and Profiling
 - Unity Engine in C\#, Android Koltin.
 - Metaverse developed in XRSPACE VR headset.
+- 導入 Video|360 video with 劇院互動體驗 integration
+- 3D 物件與 UI、角色移動互動體驗
 
 #### Archived
 
